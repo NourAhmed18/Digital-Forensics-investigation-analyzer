@@ -64,3 +64,19 @@ class YaraScanner:
             "is_suspicious": bool(matches)
         }
 
+    def scan_memory_dump(self, memory_path):
+        """
+        Scan an acquired memory dump using YARA rules.
+
+        The memory dump is treated as a file containing
+        acquired memory data.
+        """
+
+        memory_path = Path(memory_path)
+
+        if not memory_path.is_file():
+            raise FileNotFoundError(
+                f"Memory dump not found: {memory_path}"
+            )
+
+        return self.scan_file(memory_path)
