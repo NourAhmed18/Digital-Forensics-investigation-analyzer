@@ -1,4 +1,3 @@
-
 import yara
 from pathlib import Path
 
@@ -68,20 +67,9 @@ class YaraScanner:
         except ValueError:
             return 50
 
-    def _scan_path(self, file_path):
-        """Scan a file and calculate severity and confidence scores."""
+    def _format_matches(self, matches):
+        """Format YARA matches and calculate their scores."""
 
-        if self.rules is None:
-            raise RuntimeError("Load YARA rules before scanning.")
-
-        file_path = Path(file_path)
-
-        if not file_path.is_file():
-            raise FileNotFoundError(
-                f"File not found: {file_path}"
-            )
-
-        matches = self.rules.match(str(file_path))
         formatted_matches = []
 
         for match in matches:
@@ -107,19 +95,45 @@ class YaraScanner:
                 "confidence_score": confidence_score
             })
 
+        return formatted_matches
+
+    def _build_result(self, source, matches):
+        """Build a scan result using the existing output structure."""
+
         return {
-            "file": str(file_path),
-            "matches": formatted_matches,
-            "is_suspicious": bool(formatted_matches),
+            "file": str(source),
+            "matches": matches,
+            "is_suspicious": bool(matches),
             "severity_score": max(
-                (item["severity_score"] for item in formatted_matches),
+                (item["severity_score"] for item in matches),
                 default=0
             ),
             "confidence_score": max(
-                (item["confidence_score"] for item in formatted_matches),
+                (item["confidence_score"] for item in matches),
                 default=0
             )
         }
+
+    def _scan_path(self, file_path):
+        """Scan a file and calculate severity and confidence scores."""
+
+        if self.rules is None:
+            raise RuntimeError("Load YARA rules before scanning.")
+
+        file_path = Path(file_path)
+
+        if not file_path.is_file():
+            raise FileNotFoundError(
+                f"File not found: {file_path}"
+            )
+
+        matches = self.rules.match(str(file_path))
+        formatted_matches = self._format_matches(matches)
+
+        return self._build_result(
+            file_path,
+            formatted_matches
+        )
 
     def scan_file(self, file_path):
         """Scan a regular file using YARA rules."""
@@ -135,6 +149,40 @@ class YaraScanner:
         """
 
         return self._scan_path(memory_path)
+
+    def scan_memory_data(self, memory_data, source_name="memory_buffer"):
+        """
+        Scan already acquired memory data directly from a bytes object.
+
+        This method scans data supplied by the caller.
+        It does not acquire or dump live system memory.
+        """
+
+        if self.rules is None:
+            raise RuntimeError("Load YARA rules before scanning.")
+
+        if not isinstance(memory_data, (bytes, bytearray, memoryview)):
+            raise TypeError(
+                "Memory data must be bytes, bytearray, or memoryview."
+            )
+
+        if not isinstance(source_name, str) or not source_name.strip():
+            raise ValueError("Source name must be a non-empty string.")
+
+        memory_data = bytes(memory_data)
+
+        matches = self.rules.match(data=memory_data)
+        formatted_matches = self._format_matches(matches)
+
+        result = self._build_result(
+            source_name,
+            formatted_matches
+        )
+
+        result["source"] = result.pop("file")
+        result["source_type"] = "memory_buffer"
+
+        return result
 
     def scan_directory(self, directory_path):
         """
