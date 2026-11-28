@@ -4,6 +4,19 @@ from pathlib import Path
 
 
 class YaraScanner:
+    SEVERITY_SCORES = {
+        "low": 1,
+        "medium": 2,
+        "high": 3,
+        "critical": 4
+    }
+
+    CONFIDENCE_SCORES = {
+        "low": 40,
+        "medium": 70,
+        "high": 90
+    }
+
     def __init__(self, rules_path=None):
         if rules_path is None:
             rules_path = Path(__file__).parent / "rules"
@@ -36,8 +49,27 @@ class YaraScanner:
 
         return True
 
-    def scan_file(self, file_path):
-        """Scan a file and return matched YARA rules."""
+    def _get_confidence_score(self, confidence):
+        """Convert confidence metadata into a numeric score."""
+
+        if confidence is None:
+            return 50
+
+        if isinstance(confidence, (int, float)):
+            return max(0, min(100, int(confidence)))
+
+        value = str(confidence).lower()
+
+        if value in self.CONFIDENCE_SCORES:
+            return self.CONFIDENCE_SCORES[value]
+
+        try:
+            return max(0, min(100, int(float(value))))
+        except ValueError:
+            return 50
+
+    def _scan_path(self, file_path):
+        """Scan a file and calculate severity and confidence scores."""
 
         if self.rules is None:
             raise RuntimeError("Load YARA rules before scanning.")
@@ -50,33 +82,56 @@ class YaraScanner:
             )
 
         matches = self.rules.match(str(file_path))
+        formatted_matches = []
+
+        for match in matches:
+            metadata = dict(match.meta)
+
+            severity = str(
+                metadata.get("severity", "unknown")
+            ).lower()
+
+            severity_score = self.SEVERITY_SCORES.get(
+                severity, 0
+            )
+
+            confidence_score = self._get_confidence_score(
+                metadata.get("confidence")
+            )
+
+            formatted_matches.append({
+                "rule": match.rule,
+                "tags": list(match.tags),
+                "meta": metadata,
+                "severity_score": severity_score,
+                "confidence_score": confidence_score
+            })
 
         return {
             "file": str(file_path),
-            "matches": [
-                {
-                    "rule": match.rule,
-                    "tags": list(match.tags),
-                    "meta": dict(match.meta)
-                }
-                for match in matches
-            ],
-            "is_suspicious": bool(matches)
+            "matches": formatted_matches,
+            "is_suspicious": bool(formatted_matches),
+            "severity_score": max(
+                (item["severity_score"] for item in formatted_matches),
+                default=0
+            ),
+            "confidence_score": max(
+                (item["confidence_score"] for item in formatted_matches),
+                default=0
+            )
         }
+
+    def scan_file(self, file_path):
+        """Scan a regular file using YARA rules."""
+
+        return self._scan_path(file_path)
 
     def scan_memory_dump(self, memory_path):
         """
         Scan an acquired memory dump using YARA rules.
 
-        The memory dump is treated as a file containing
-        acquired memory data.
+        The acquired dump is scanned as a file.
+        This method does not acquire live system memory.
         """
 
-        memory_path = Path(memory_path)
-
-        if not memory_path.is_file():
-            raise FileNotFoundError(
-                f"Memory dump not found: {memory_path}"
-            )
-
-        return self.scan_file(memory_path)
+        return self._scan_path(memory_path)
