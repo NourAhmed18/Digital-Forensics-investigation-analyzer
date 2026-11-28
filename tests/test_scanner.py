@@ -1,6 +1,8 @@
 
 import unittest
 import sys
+import shutil
+import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[1]
@@ -71,6 +73,39 @@ class TestYaraScanner(unittest.TestCase):
         result = self.scanner.scan_file(self.positive_sample)
 
         self.assertEqual(result["confidence_score"], 50)
+
+    def test_scan_directory(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            test_dir = Path(temp_dir)
+
+            shutil.copy(
+                self.positive_sample,
+                test_dir / "positive.txt"
+            )
+
+            shutil.copy(
+                self.negative_sample,
+                test_dir / "negative.txt"
+            )
+
+            result = self.scanner.scan_directory(test_dir)
+
+            self.assertEqual(result["files_scanned"], 2)
+            self.assertEqual(result["suspicious_count"], 1)
+            self.assertEqual(len(result["results"]), 2)
+
+    def test_scan_empty_directory(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            result = self.scanner.scan_directory(temp_dir)
+
+            self.assertEqual(result["files_scanned"], 0)
+            self.assertEqual(result["suspicious_count"], 0)
+
+    def test_scan_directory_not_found(self):
+        with self.assertRaises(NotADirectoryError):
+            self.scanner.scan_directory(
+                BASE_DIR / "missing_directory"
+            )
 
 
 if __name__ == "__main__":
