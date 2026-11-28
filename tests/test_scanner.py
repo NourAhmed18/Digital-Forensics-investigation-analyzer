@@ -107,6 +107,51 @@ class TestYaraScanner(unittest.TestCase):
                 BASE_DIR / "missing_directory"
             )
 
+    def test_scan_memory_data_detection(self):
+        data = b"DIGITAL_FORENSICS_TEST_MARKER"
+
+        result = self.scanner.scan_memory_data(data)
+
+        self.assertTrue(result["is_suspicious"])
+        self.assertGreater(len(result["matches"]), 0)
+
+    def test_scan_memory_data_negative(self):
+        data = b"Normal harmless memory data"
+
+        result = self.scanner.scan_memory_data(data)
+
+        self.assertFalse(result["is_suspicious"])
+        self.assertEqual(result["matches"], [])
+
+    def test_scan_memory_data_empty(self):
+        result = self.scanner.scan_memory_data(b"")
+
+        self.assertFalse(result["is_suspicious"])
+
+    def test_scan_memory_data_invalid_type(self):
+        with self.assertRaises(TypeError):
+            self.scanner.scan_memory_data("not bytes")
+
+    def test_scan_memory_data_without_rules(self):
+        scanner = YaraScanner(self.scanner.rules_path)
+
+        with self.assertRaises(RuntimeError):
+            scanner.scan_memory_data(b"DIGITAL_FORENSICS_TEST_MARKER")
+
+    def test_scan_memory_data_bytearray(self):
+        data = bytearray(b"DIGITAL_FORENSICS_TEST_MARKER")
+
+        result = self.scanner.scan_memory_data(data)
+
+        self.assertTrue(result["is_suspicious"])
+
+    def test_scan_memory_data_memoryview(self):
+        data = memoryview(b"DIGITAL_FORENSICS_TEST_MARKER")
+
+        result = self.scanner.scan_memory_data(data)
+
+        self.assertTrue(result["is_suspicious"])
+
 
 if __name__ == "__main__":
     unittest.main()
