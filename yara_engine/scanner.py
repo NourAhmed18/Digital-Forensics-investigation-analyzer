@@ -135,3 +135,42 @@ class YaraScanner:
         """
 
         return self._scan_path(memory_path)
+
+    def scan_directory(self, directory_path):
+        """
+        Recursively scan all files inside a directory.
+
+        Returns individual results for every scanned file.
+        """
+
+        if self.rules is None:
+            raise RuntimeError("Load YARA rules before scanning.")
+
+        directory_path = Path(directory_path)
+
+        if not directory_path.is_dir():
+            raise NotADirectoryError(
+                f"Directory not found: {directory_path}"
+            )
+
+        files = sorted(
+            path for path in directory_path.rglob("*")
+            if path.is_file()
+        )
+
+        results = [
+            self._scan_path(file_path)
+            for file_path in files
+        ]
+
+        suspicious_files = [
+            result for result in results
+            if result["is_suspicious"]
+        ]
+
+        return {
+            "directory": str(directory_path),
+            "files_scanned": len(results),
+            "suspicious_count": len(suspicious_files),
+            "results": results
+        }
