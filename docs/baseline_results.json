@@ -1,0 +1,135 @@
+{
+  "timestamp": "2026-11-28T23:42:02.465996+00:00",
+  "yara_version": "4.5.4",
+  "scope": "synthetic fixtures only; binary case metrics",
+  "tp": 6,
+  "fp": 0,
+  "tn": 10,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "false_positive_rate": 0.0,
+  "exact_rule_matches": 16,
+  "cases": [
+    {
+      "case": "run_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true
+    },
+    {
+      "case": "startup_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true
+    },
+    {
+      "case": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true
+    },
+    {
+      "case": "dll_dynamic_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true
+    },
+    {
+      "case": "php_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true
+    },
+    {
+      "case": "aspx_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true
+    },
+    {
+      "case": "run_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "case": "startup_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "case": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "case": "exe_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "case": "text_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "case": "php_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "case": "aspx_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "case": "empty_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "case": "truncated_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "case": "php_multi_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    }
+  ]
+}
