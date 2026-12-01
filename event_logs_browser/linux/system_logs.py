@@ -265,7 +265,8 @@ def estimate_journal_size() -> dict:
             ["journalctl", "--disk-usage"],
             capture_output=True,
             text=True,
-            check=False
+            check=False,
+            env={**os.environ, "LC_ALL": "C"}
         )
 
         if result.returncode != 0:
@@ -333,6 +334,16 @@ def collect_systemd_journal(
     The original journal files are never modified.
     """
 
+    if required_space_bytes is not None:
+        if (
+            not isinstance(required_space_bytes, int)
+            or isinstance(required_space_bytes, bool)
+            or required_space_bytes < 0
+        ):
+            raise ValueError(
+                "required_space_bytes must be a non-negative integer."
+            )
+
     if shutil.which("journalctl") is None:
         return {
             "status": "unavailable",
@@ -345,6 +356,16 @@ def collect_systemd_journal(
     journal_directory.mkdir(parents=True, exist_ok=True)
     
     if required_space_bytes is None:
+
+        if since or until:
+            return {
+                "status": "required_space_not_specified",
+                "error": (
+                    "A required_space_bytes value must be provided "
+                    "when exporting a time-filtered journal."
+                )
+            }
+
         journal_estimate = estimate_journal_size()
 
         if journal_estimate["status"] != "success":
@@ -465,7 +486,8 @@ def collect_linux_system_logs(
     include_journal: bool = True,
     since: str | None = None,
     until: str | None = None,
-    audit_config_path: str = "/etc/audit/auditd.conf"
+    audit_config_path: str = "/etc/audit/auditd.conf",
+    required_space_bytes: int | None = None
 ) -> dict:
     """
     Run the Linux system logs collection workflow.
@@ -504,7 +526,8 @@ def collect_linux_system_logs(
         journal_results = collect_systemd_journal(
             case_directory=str(case_root),
             since=since,
-            until=until
+            until=until,
+            required_space_bytes=required_space_bytes
         )
     else:
         journal_results = {

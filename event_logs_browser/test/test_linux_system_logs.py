@@ -583,6 +583,42 @@ with tempfile.TemporaryDirectory() as temp_dir:
 print("Test passed: Empty journal exports are handled correctly.")
 
 
+
+# Test filtered journal export without required space
+with tempfile.TemporaryDirectory() as temp_dir:
+
+    with patch(
+        "event_logs_browser.linux.system_logs.shutil.which",
+        return_value="/usr/bin/journalctl"
+    ), patch(
+        "event_logs_browser.linux.system_logs.estimate_journal_size"
+    ) as mock_estimate, patch(
+        "event_logs_browser.linux.system_logs.check_available_disk_space"
+    ) as mock_disk_check, patch(
+        "event_logs_browser.linux.system_logs.subprocess.run"
+    ) as mock_run:
+
+        result = collect_systemd_journal(
+            case_directory=temp_dir,
+            since="1 hour ago"
+        )
+
+        print("Filtered export without required space:", result)
+
+        assert result["status"] == "required_space_not_specified"
+
+        assert "required_space_bytes" in result["error"]
+
+        mock_estimate.assert_not_called()
+        mock_disk_check.assert_not_called()
+        mock_run.assert_not_called()
+
+print(
+    "Test passed: Filtered journal export requires "
+    "an explicit disk-space value."
+)
+
+
 with tempfile.TemporaryDirectory() as temp_dir:
 
     with patch(
@@ -756,13 +792,15 @@ with tempfile.TemporaryDirectory() as temp_dir:
             case_directory=temp_dir,
             include_journal=True,
             since="2026-12-01 20:20:00",
-            until="2026-12-01 20:25:00"
+            until="2026-12-01 20:25:00",
+            required_space_bytes=2048
         )
 
         mock_journal.assert_called_once_with(
             case_directory=temp_dir,
             since="2026-12-01 20:20:00",
-            until="2026-12-01 20:25:00"
+            until="2026-12-01 20:25:00",
+            required_space_bytes=2048
         )
 
     print("Journal-enabled workflow:", result)
@@ -850,5 +888,25 @@ with tempfile.TemporaryDirectory() as temp_dir:
         "Test passed: Missing audit log directory "
         "is handled correctly."
     )
-    
-    
+
+def test_invalid_required_space_values():
+    invalid_values = [-1, "1024", True, 1.5]
+
+    for value in invalid_values:
+        try:
+            collect_systemd_journal(
+                case_directory="test_output",
+                required_space_bytes=value
+            )
+            raise AssertionError(
+                f"Expected ValueError for value: {value}"
+            )
+        except ValueError as error:
+            assert str(error) == (
+                "required_space_bytes must be a non-negative integer."
+            )
+
+    print("Test passed: Invalid required space values are rejected.")
+
+
+test_invalid_required_space_values()
