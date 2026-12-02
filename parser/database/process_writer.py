@@ -1,3 +1,4 @@
+
 import json
 import hashlib
 from pathlib import Path
@@ -30,48 +31,9 @@ def store_processes(parsed_data, source_file, case_id="PROCESS-PARSER-TEST"):
     try:
         cursor = connection.cursor()
 
-        # Clean up previous test run, if any
-        existing_case = cursor.execute(
-            'SELECT caseID FROM "Case" WHERE caseID = ?',
-            (case_id,)
-        ).fetchone()
-
-        if existing_case:
-            evidence_ids = cursor.execute(
-                'SELECT evidenceID FROM "Evidence_File" WHERE caseID = ?',
-                (case_id,)
-            ).fetchall()
-
-            for (evidence_id,) in evidence_ids:
-                artifact_ids = cursor.execute(
-                    'SELECT artifactID FROM "Artifact" WHERE evidenceID = ?',
-                    (evidence_id,)
-                ).fetchall()
-
-                for (artifact_id,) in artifact_ids:
-                    cursor.execute(
-                        'DELETE FROM "Process" WHERE artifactID = ?',
-                        (artifact_id,)
-                    )
-
-                    cursor.execute(
-                        'DELETE FROM "Artifact" WHERE artifactID = ?',
-                        (artifact_id,)
-                    )
-
-                cursor.execute(
-                    'DELETE FROM "Evidence_File" WHERE evidenceID = ?',
-                    (evidence_id,)
-                )
-
-            cursor.execute(
-                'DELETE FROM "Case" WHERE caseID = ?',
-                (case_id,)
-            )
-
-        # Create test case
+        # Create test case if it does not already exist
         cursor.execute("""
-            INSERT INTO "Case" (
+            INSERT OR IGNORE INTO "Case" (
                 caseID, case_name, description, hostname,
                 os_name, os_version, created_at, status
             )
@@ -90,6 +52,31 @@ def store_processes(parsed_data, source_file, case_id="PROCESS-PARSER-TEST"):
         # Register source evidence file
         file_hash = calculate_sha256(source_file)
         file_size = source_file.stat().st_size
+
+        cursor.execute("""
+            SELECT evidenceID
+            FROM "Evidence_File"
+            WHERE caseID = ?
+              AND sha256_hash = ?
+              AND source_module = ?
+            LIMIT 1
+        """, (
+            case_id,
+            file_hash,
+            "process_parser"
+        ))
+
+        existing_evidence = cursor.fetchone()
+
+        if existing_evidence:
+            connection.commit()
+            return {
+                "case_id": case_id,
+                "evidence_id": existing_evidence[0],
+                "processes_stored": 0,
+                "sha256": file_hash,
+                "already_imported": True
+            }
 
         cursor.execute("""
             INSERT INTO "Evidence_File" (

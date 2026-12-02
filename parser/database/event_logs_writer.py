@@ -1,3 +1,4 @@
+
 import json
 import hashlib
 from pathlib import Path
@@ -34,26 +35,17 @@ def store_event_logs(
             f"Source EVTX file not found: {source_file}"
         )
 
+    file_hash = calculate_sha256(source_file)
+    file_size = source_file.stat().st_size
+
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
-        # Prevent accidental duplicate cases or overwriting
-        existing_case = cursor.execute(
-            'SELECT caseID FROM "Case" WHERE caseID = ?',
-            (case_id,)
-        ).fetchone()
-
-        if existing_case:
-            raise ValueError(
-                f"Case '{case_id}' already exists. "
-                "Choose a new case_id."
-            )
-
-        # Create case
+        # Create case only if it does not already exist.
         cursor.execute("""
-            INSERT INTO "Case" (
+            INSERT OR IGNORE INTO "Case" (
                 caseID, case_name, description, hostname,
                 os_name, os_version, created_at, status
             )
@@ -69,10 +61,35 @@ def store_event_logs(
             "testing"
         ))
 
-        # Register source EVTX evidence
-        file_hash = calculate_sha256(source_file)
-        file_size = source_file.stat().st_size
+        # Check whether this evidence was already imported.
+        cursor.execute("""
+            SELECT evidenceID
+            FROM "Evidence_File"
+            WHERE caseID = ?
+              AND sha256_hash = ?
+              AND source_module = ?
+            LIMIT 1
+        """, (
+            case_id,
+            file_hash,
+            "event_logs_parser"
+        ))
 
+        existing_evidence = cursor.fetchone()
+
+        if existing_evidence:
+            connection.commit()
+
+            return {
+                "case_id": case_id,
+                "evidence_id": existing_evidence[0],
+                "events_stored": 0,
+                "parser_errors": metadata.get("total_errors", 0),
+                "sha256": file_hash,
+                "already_imported": True
+            }
+
+        # Register source EVTX evidence.
         cursor.execute("""
             INSERT INTO "Evidence_File" (
                 caseID, file_name, original_path, stored_path,
@@ -98,7 +115,7 @@ def store_event_logs(
 
         evidence_id = cursor.lastrowid
 
-        # Store each Windows Event as Artifact + System_Event
+        # Store each Windows Event as Artifact + System_Event.
         for event in events:
 
             cursor.execute("""
@@ -151,7 +168,8 @@ def store_event_logs(
             "evidence_id": evidence_id,
             "events_stored": len(events),
             "parser_errors": metadata.get("total_errors", 0),
-            "sha256": file_hash
+            "sha256": file_hash,
+            "already_imported": False
         }
 
     except Exception:

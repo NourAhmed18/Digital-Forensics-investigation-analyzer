@@ -1,9 +1,22 @@
+
 import json
 import hashlib
 from pathlib import Path
 from datetime import datetime, timezone
 
 from .db import get_connection
+
+
+def calculate_sha256(file_path):
+    """Calculate SHA256 hash of the source evidence file."""
+
+    sha256 = hashlib.sha256()
+
+    with open(file_path, "rb") as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b""):
+            sha256.update(chunk)
+
+    return sha256.hexdigest()
 
 
 def store_memory_acquisition(
@@ -21,34 +34,17 @@ def store_memory_acquisition(
             f"Source JSON file not found: {source_file}"
         )
 
-    # Calculate integrity information for the JSON metadata file.
     file_size = source_file.stat().st_size
-    sha256 = hashlib.sha256()
-
-    with source_file.open("rb") as file:
-        for chunk in iter(lambda: file.read(1024 * 1024), b""):
-            sha256.update(chunk)
-
-    metadata_hash = sha256.hexdigest()
+    metadata_hash = calculate_sha256(source_file)
 
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
-        existing_case = cursor.execute(
-            'SELECT caseID FROM "Case" WHERE caseID = ?',
-            (case_id,)
-        ).fetchone()
-
-        if existing_case:
-            raise ValueError(
-                f"Case '{case_id}' already exists. "
-                "Choose a new case_id."
-            )
-
+        # Create case only if it does not already exist.
         cursor.execute("""
-            INSERT INTO "Case" (
+            INSERT OR IGNORE INTO "Case" (
                 caseID, case_name, description, hostname,
                 os_name, os_version, created_at, status
             )
@@ -64,6 +60,35 @@ def store_memory_acquisition(
             "created"
         ))
 
+        # Check whether this evidence was already imported.
+        cursor.execute("""
+            SELECT evidenceID
+            FROM "Evidence_File"
+            WHERE caseID = ?
+              AND sha256_hash = ?
+              AND source_module = ?
+            LIMIT 1
+        """, (
+            case_id,
+            metadata_hash,
+            "memory_parser"
+        ))
+
+        existing_evidence = cursor.fetchone()
+
+        if existing_evidence:
+            connection.commit()
+
+            return {
+                "case_id": case_id,
+                "evidence_id": existing_evidence[0],
+                "artifact_id": None,
+                "memory_records_stored": 0,
+                "sha256": metadata_hash,
+                "already_imported": True
+            }
+
+        # Register source evidence file.
         cursor.execute("""
             INSERT INTO "Evidence_File" (
                 caseID, file_name, original_path, stored_path,
@@ -89,6 +114,7 @@ def store_memory_acquisition(
 
         evidence_id = cursor.lastrowid
 
+        # Store memory acquisition artifact.
         cursor.execute("""
             INSERT INTO "Artifact" (
                 evidenceID, artifact_type,
@@ -116,7 +142,9 @@ def store_memory_acquisition(
             "case_id": case_id,
             "evidence_id": evidence_id,
             "artifact_id": artifact_id,
-            "memory_records_stored": 1
+            "memory_records_stored": 1,
+            "sha256": metadata_hash,
+            "already_imported": False
         }
 
     except Exception:

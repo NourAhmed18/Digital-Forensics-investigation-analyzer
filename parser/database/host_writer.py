@@ -39,26 +39,17 @@ def store_host_info(
     operating_system = host["operating_system"]
     privilege = host["privilege"]
 
+    file_hash = calculate_sha256(source_file)
+    file_size = source_file.stat().st_size
+
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
-        # Prevent accidental overwrite of an existing case.
-        existing_case = cursor.execute(
-            'SELECT caseID FROM "Case" WHERE caseID = ?',
-            (case_id,)
-        ).fetchone()
-
-        if existing_case:
-            raise ValueError(
-                f"Case '{case_id}' already exists. "
-                "Choose a new case_id."
-            )
-
-        # Create a dedicated case.
+        # Create case only if it does not already exist.
         cursor.execute("""
-            INSERT INTO "Case" (
+            INSERT OR IGNORE INTO "Case" (
                 caseID, case_name, description, hostname,
                 os_name, os_version, created_at, status
             )
@@ -74,10 +65,35 @@ def store_host_info(
             "created"
         ))
 
-        # Register the actual JSON evidence file.
-        file_hash = calculate_sha256(source_file)
-        file_size = source_file.stat().st_size
+        # Check whether this evidence was already imported.
+        cursor.execute("""
+            SELECT evidenceID
+            FROM "Evidence_File"
+            WHERE caseID = ?
+              AND sha256_hash = ?
+              AND source_module = ?
+            LIMIT 1
+        """, (
+            case_id,
+            file_hash,
+            "host_parser"
+        ))
 
+        existing_evidence = cursor.fetchone()
+
+        if existing_evidence:
+            connection.commit()
+
+            return {
+                "case_id": case_id,
+                "evidence_id": existing_evidence[0],
+                "artifact_id": None,
+                "host_records_stored": 0,
+                "sha256": file_hash,
+                "already_imported": True
+            }
+
+        # Register the source evidence file.
         cursor.execute("""
             INSERT INTO "Evidence_File" (
                 caseID, file_name, original_path, stored_path,
@@ -103,7 +119,7 @@ def store_host_info(
 
         evidence_id = cursor.lastrowid
 
-        # Store the original host information without duplication.
+        # Store the original host information.
         raw_record = host.get("raw_record", host)
 
         cursor.execute("""
@@ -167,7 +183,8 @@ def store_host_info(
             "evidence_id": evidence_id,
             "artifact_id": artifact_id,
             "host_records_stored": 1,
-            "sha256": file_hash
+            "sha256": file_hash,
+            "already_imported": False
         }
 
     except Exception:
