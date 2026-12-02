@@ -4,10 +4,11 @@ import sqlite3
 from pathlib import Path
 
 from event_logs_browser.common.hashing import calculate_sha256
+from event_logs_browser.common.test_utils import create_unique_output_dir
 
 
 def get_file_hashes(directory: Path) -> dict:
-    """Calculate hashes for every file in a directory."""
+    """Calculate SHA-256 hashes for every file recursively."""
 
     return {
         file.relative_to(directory).as_posix():
@@ -19,166 +20,182 @@ def get_file_hashes(directory: Path) -> dict:
 
 def main():
 
+    # Locate the project output directory.
     project_root = Path(__file__).resolve().parents[2]
+    output_root = project_root / "output"
 
-    # Original acquired Edge evidence.
-    evidence_dir = (
-        project_root
-        / "test_output"
-        / "Edge-VSS-Acquisition-Test"
+    if not output_root.is_dir():
+        raise FileNotFoundError("Project output directory not found.")
+
+    # Find the latest completed Edge acquisition run.
+    run_dirs = sorted(
+        output_root.glob("Edge_VSS_Run_*"),
+        key=lambda path: path.name,
+        reverse=True,
     )
 
-    # Separate directory for SQLite analysis.
-    working_dir = (
-        project_root
-        / "test_output"
-        / "Edge-VSS-Working-Test-5"
+    run_dir = next(
+        (
+            directory
+            for directory in run_dirs
+            if (
+                directory / "evidence" / "browser_metadata.json"
+            ).is_file()
+        ),
+        None,
     )
 
-    if not evidence_dir.is_dir():
+    if run_dir is None:
         raise FileNotFoundError(
-            f"Edge evidence directory not found: {evidence_dir}"
+            "No completed Edge VSS acquisition run was found."
         )
 
-    if not (evidence_dir / "browser_metadata.json").is_file():
-        raise FileNotFoundError(
-            "Edge browser metadata file not found."
-        )
+    # Locate original acquired evidence.
+    evidence_dir = run_dir / "evidence"
 
-    if working_dir.exists():
-        raise FileExistsError(
-            f"Working directory already exists: {working_dir}\n"
-            "Choose a new working directory name."
-        )
-
-    # Record original evidence hashes before analysis.
     evidence_hashes_before = get_file_hashes(evidence_dir)
 
-    # Copy the complete evidence package.
-    shutil.copytree(evidence_dir, working_dir)
+    if not evidence_hashes_before:
+        raise RuntimeError("The Edge evidence directory is empty.")
 
-    print("Evidence copied to working directory.")
+    # Create a unique working directory inside the same run.
+    working_dir = create_unique_output_dir(run_dir, "working")
 
-    results = []
-    failed_profiles = []
+    print("Using acquisition run:", run_dir)
+    print("Working directory:", working_dir)
 
-    # Find all profile directories containing History.
-    profile_dirs = sorted(
-        [
-            directory
-            for directory in working_dir.iterdir()
-            if directory.is_dir()
-            and (directory / "History").is_file()
-        ],
-        key=lambda path: path.name
-    )
+    try:
+        # Copy the complete evidence package.
+        shutil.copytree(evidence_dir, working_dir, dirs_exist_ok=True)
 
-    if not profile_dirs:
-        raise RuntimeError(
-            "No Edge profiles found in the working directory."
+        print("\nEvidence copied to working directory.")
+
+        results = []
+        failed_profiles = []
+
+        # Find all profile directories containing History.
+        profile_dirs = sorted(
+            [
+                directory
+                for directory in working_dir.iterdir()
+                if directory.is_dir()
+                and (directory / "History").is_file()
+            ],
+            key=lambda path: path.name,
         )
 
-    print("Profiles found:", len(profile_dirs))
+        if not profile_dirs:
+            raise RuntimeError(
+                "No Edge profiles found in the working directory."
+            )
 
-    # Analyze each profile's working copy.
-    for profile_dir in profile_dirs:
+        print("Profiles found:", len(profile_dirs))
 
-        profile_name = profile_dir.name
-        history_db = profile_dir / "History"
+        # Analyze each profile's working copy.
+        for profile_dir in profile_dirs:
 
-        print("\n" + "=" * 45)
-        print("Profile:", profile_name)
+            profile_name = profile_dir.name
+            history_db = profile_dir / "History"
 
-        connection = sqlite3.connect(
-            f"file:{history_db.as_posix()}?mode=rw",
-            uri=True
-        )
+            print("\n" + "=" * 45)
+            print("Profile:", profile_name)
 
-        try:
-            integrity = connection.execute(
-                "PRAGMA integrity_check"
-            ).fetchone()[0]
+            connection = None
 
-            tables = {
-                row[0]
-                for row in connection.execute(
-                    "SELECT name FROM sqlite_master "
-                    "WHERE type='table'"
+            try:
+                connection = sqlite3.connect(
+                    f"file:{history_db.as_posix()}?mode=rw",
+                    uri=True,
                 )
-            }
 
-            history_count = None
-            downloads_count = None
-
-            if "urls" in tables:
-                history_count = connection.execute(
-                    "SELECT COUNT(*) FROM urls"
+                integrity = connection.execute(
+                    "PRAGMA integrity_check"
                 ).fetchone()[0]
 
-            if "downloads" in tables:
-                downloads_count = connection.execute(
-                    "SELECT COUNT(*) FROM downloads"
-                ).fetchone()[0]
+                if integrity != "ok":
+                    raise sqlite3.DatabaseError(
+                        f"Integrity check failed: {integrity}"
+                    )
 
-            print("SQLite Integrity:", integrity)
-            print("History Records:", history_count)
-            print("Download Records:", downloads_count)
+                tables = {
+                    row[0]
+                    for row in connection.execute(
+                        "SELECT name FROM sqlite_master "
+                        "WHERE type='table'"
+                    )
+                }
 
-            result = {
-                "profile": profile_name,
-                "integrity": integrity,
-                "history_records": history_count,
-                "download_records": downloads_count,
-            }
+                history_count = None
+                downloads_count = None
 
-            results.append(result)
+                if "urls" in tables:
+                    history_count = connection.execute(
+                        "SELECT COUNT(*) FROM urls"
+                    ).fetchone()[0]
 
-            if integrity != "ok":
+                if "downloads" in tables:
+                    downloads_count = connection.execute(
+                        "SELECT COUNT(*) FROM downloads"
+                    ).fetchone()[0]
+
+                print("SQLite Integrity:", integrity)
+                print("History Records:", history_count)
+                print("Download Records:", downloads_count)
+
+                results.append({
+                    "profile": profile_name,
+                    "integrity": integrity,
+                    "history_records": history_count,
+                    "download_records": downloads_count,
+                })
+
+            except sqlite3.Error as error:
+
+                print("SQLite Error:", error)
                 failed_profiles.append(profile_name)
 
-        except sqlite3.Error as error:
+                results.append({
+                    "profile": profile_name,
+                    "error": str(error),
+                })
 
-            print("SQLite Error:", error)
-            failed_profiles.append(profile_name)
+            finally:
+                if connection is not None:
+                    connection.close()
 
-            results.append({
-                "profile": profile_name,
-                "error": str(error),
-            })
+        # Verify original evidence remains unchanged.
+        evidence_hashes_after = get_file_hashes(evidence_dir)
 
-        finally:
-            connection.close()
+        unchanged = evidence_hashes_before == evidence_hashes_after
 
-    # Verify original evidence remains unchanged.
-    evidence_hashes_after = get_file_hashes(evidence_dir)
+        print("\n" + "=" * 45)
+        print("FINAL RESULTS")
+        print("=" * 45)
 
-    unchanged = (
-        evidence_hashes_before == evidence_hashes_after
-    )
+        print("Profiles tested:", len(results))
+        print("Profiles failed:", len(failed_profiles))
+        print("Original evidence unchanged:", unchanged)
 
-    print("\n" + "=" * 45)
-    print("FINAL RESULTS")
-    print("=" * 45)
+        if failed_profiles:
+            print("Failed profiles:", failed_profiles)
 
-    print("Profiles tested:", len(results))
-    print("Profiles failed:", len(failed_profiles))
-    print("Original evidence unchanged:", unchanged)
+        if not unchanged:
+            raise RuntimeError(
+                "Original Edge evidence was modified."
+            )
 
-    if failed_profiles:
-        print("Failed profiles:", failed_profiles)
+        if failed_profiles:
+            raise RuntimeError(
+                "SQLite integrity failed for one or more profiles."
+            )
 
-    if not unchanged:
-        raise RuntimeError(
-            "Original Edge evidence was modified."
-        )
+        print("\nPASS: All Edge profiles passed SQLite testing.")
+        print("Analysis was performed on working copies only.")
 
-    if failed_profiles:
-        raise RuntimeError(
-            "SQLite integrity failed for one or more profiles."
-        )
-
-    print("\nPASS: All Edge profiles passed SQLite testing.")
-    print("Analysis was performed on working copies only.")
+    except Exception:
+        print("\nEdge SQLite analysis failed.")
+        print("Working copy retained for investigation:", working_dir)
+        raise
 
 
 if __name__ == "__main__":

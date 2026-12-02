@@ -6,6 +6,7 @@ from pathlib import Path
 from event_logs_browser.browsers.vss_acquisition import (
     collect_chrome_database_from_vss,
 )
+from event_logs_browser.common.test_utils import create_test_output_dir
 
 
 def get_existing_snapshot_device(shadow_id: str) -> str:
@@ -52,9 +53,9 @@ def get_existing_snapshot_device(shadow_id: str) -> str:
 
 
 def main():
-    # Use the ID of the existing snapshot.
+    # Reuse the existing snapshot that was successfully created.
     # This test does not create or delete snapshots.
-    snapshot_id = "{261228FE-DF76-4523-8EB0-FFC18014363C}"
+    snapshot_id = "{2658473C-725A-45BD-AD54-A03D74A68CB0}"
 
     snapshot_device = get_existing_snapshot_device(snapshot_id)
 
@@ -66,13 +67,12 @@ def main():
         system_drive,
     )
 
-    destination = (
-        Path(__file__).resolve().parents[2]
-        / "test_output"
-        / "VSS-Chrome-Acquisition-Metadata-Test-6"
-    )
+    # Create a unique run directory inside the project output folder.
+    run_dir = create_test_output_dir("Chrome_VSS_Run")
+    destination = run_dir / "evidence"
 
     print("Using existing snapshot:", snapshot_device)
+    print("Run directory:", run_dir)
     print("\nCollecting Chrome evidence...")
 
     result = collect_chrome_database_from_vss(

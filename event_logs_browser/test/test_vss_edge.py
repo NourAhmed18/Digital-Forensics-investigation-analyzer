@@ -6,6 +6,7 @@ from pathlib import Path
 from event_logs_browser.browsers.vss_acquisition import (
     collect_all_edge_profiles_from_vss,
 )
+from event_logs_browser.common.test_utils import create_test_output_dir
 
 
 def get_existing_snapshot_device(shadow_id: str) -> str:
@@ -53,11 +54,12 @@ def get_existing_snapshot_device(shadow_id: str) -> str:
 
 def main():
 
-    # Use the existing retained snapshot.
-    snapshot_id = "{261228FE-DF76-4523-8EB0-FFC18014363C}"
+    # Use the existing retained VSS snapshot.
+    snapshot_id = "{2658473C-725A-45BD-AD54-A03D74A68CB0}"
 
     snapshot_device = get_existing_snapshot_device(snapshot_id)
 
+    # Determine the current Windows user's profile path.
     system_drive = os.environ["SystemDrive"] + "\\"
     user_profile = os.environ["USERPROFILE"]
 
@@ -66,17 +68,17 @@ def main():
         system_drive,
     )
 
-    project_root = Path(__file__).resolve().parents[2]
+    # Create a unique run directory inside the project output folder.
+    run_dir = create_test_output_dir("Edge_VSS_Run")
 
-    destination = (
-        project_root
-        / "test_output"
-        / "Edge-VSS-Acquisition-Test-3"
-    )
+    # Store the original acquired evidence separately.
+    destination = run_dir / "evidence"
 
     print("Using existing snapshot:", snapshot_device)
+    print("Run directory:", run_dir)
     print("\nCollecting all Edge profiles...")
 
+    # Collect all Edge profiles from the existing VSS snapshot.
     result = collect_all_edge_profiles_from_vss(
         device_object=snapshot_device,
         profile_relative_path=profile_relative,
@@ -90,6 +92,7 @@ def main():
     print("Integrity verified:", result["integrity_verified"])
     print("Metadata:", result["metadata_path"])
 
+    # Display details for each collected profile and artifact.
     for profile in result["profiles"]:
 
         print("\nProfile:", profile["profile_name"])
@@ -100,6 +103,9 @@ def main():
             print("  File:", artifact["artifact_name"])
             print("  SHA256:", artifact["sha256"])
             print("  Verified:", artifact["integrity_verified"])
+
+    print("\nRun completed successfully.")
+    print("Evidence location:", destination)
 
 
 if __name__ == "__main__":
