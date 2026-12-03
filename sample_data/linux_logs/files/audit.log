@@ -1,0 +1,2 @@
+﻿type=USER_LOGIN msg=audit(1796292922.123:1001): pid=1204 uid=1000 auid=1000 acct="user1" exe="/usr/sbin/sshd" hostname=ubuntu-server addr=192.168.1.10 res=success
+type=USER_CMD msg=audit(1796292965.456:1002): pid=1250 uid=1000 auid=1000 acct="user1" cmd="/usr/bin/apt update" terminal=pts0 res=success
