@@ -1,9 +1,10 @@
+
 import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from datetime import datetime, timezone
 
 from Evtx.Evtx import Evtx
+from parser.timeutils import to_utc
 
 
 EVENT_NAMESPACE = "http://schemas.microsoft.com/win/2004/08/events/event"
@@ -136,20 +137,8 @@ def _extract_username(system_data, named_fields):
 
 
 def _normalize_timestamp(timestamp):
-    """Convert a timestamp to UTC ISO format when possible."""
-    if not timestamp:
-        return None
-
-    try:
-        parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-
-        if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=timezone.utc)
-
-        return parsed.astimezone(timezone.utc).isoformat()
-
-    except (ValueError, TypeError):
-        return None
+    """Convert a timestamp to the project's canonical UTC format."""
+    return to_utc(timestamp)
 
 
 def _build_message(named_fields, unnamed_fields, user_data):

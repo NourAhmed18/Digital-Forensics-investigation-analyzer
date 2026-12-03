@@ -1,6 +1,7 @@
 
 import sys
 from pathlib import Path
+from unittest import result
 import xml.etree.ElementTree as ET
 import pytest
 
@@ -145,8 +146,7 @@ def test_extract_username_when_missing():
 def test_normalize_timestamp():
     result = _normalize_timestamp("2026-12-02T10:30:00+02:00")
 
-    assert result == "2026-12-02T08:30:00+00:00"
-
+    assert result == "2026-12-02T08:30:00.000000+00:00"
 
 def test_invalid_timestamp_returns_none():
     assert _normalize_timestamp("invalid_timestamp") is None
