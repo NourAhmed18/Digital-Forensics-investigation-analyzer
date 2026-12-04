@@ -189,3 +189,53 @@ def test_missing_source_file_raises_error(memory_test_context):
             parsed_data,
             missing_file
         )
+
+
+def test_metadata_hash_is_stored_correctly(memory_test_context):
+    import hashlib
+
+    db_path, source_file, parsed_data = memory_test_context
+
+    expected_hash = hashlib.sha256(
+        source_file.read_bytes()
+    ).hexdigest()
+
+    memory_writer.store_memory_acquisition(
+        parsed_data,
+        source_file
+    )
+
+    with sqlite3.connect(db_path) as connection:
+        stored_hash = connection.execute(
+            'SELECT sha256_hash FROM "Evidence_File"'
+        ).fetchone()[0]
+
+        integrity_status = connection.execute(
+            'SELECT integrity_status FROM "Evidence_File"'
+        ).fetchone()[0]
+
+    assert stored_hash == expected_hash
+    assert integrity_status == "hash_calculated"
+
+
+def test_dump_hash_is_preserved_in_raw_record(memory_test_context):
+    import json
+
+    db_path, source_file, parsed_data = memory_test_context
+
+    dump_hash = "a" * 64
+    parsed_data["memory_acquisition"]["sha256"] = dump_hash
+
+    memory_writer.store_memory_acquisition(
+        parsed_data,
+        source_file
+    )
+
+    with sqlite3.connect(db_path) as connection:
+        raw_record = connection.execute(
+            'SELECT raw_record FROM "Artifact"'
+        ).fetchone()[0]
+
+    stored_record = json.loads(raw_record)
+
+    assert stored_record["sha256"] == dump_hash

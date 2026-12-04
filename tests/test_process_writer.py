@@ -1,3 +1,4 @@
+
 import sys
 import sqlite3
 import hashlib
@@ -17,24 +18,19 @@ SAMPLE_FILE = PROJECT_ROOT / "sample_data" / "processes_sample.json"
 
 
 def test_store_processes_in_database(tmp_path, monkeypatch):
-    # Use a temporary database instead of the project's real database
     temporary_db = tmp_path / "test_forensics.db"
     monkeypatch.setattr(db, "DATABASE_PATH", temporary_db)
 
-    # Initialize the temporary database
     db.initialize_database()
 
-    # Parse sample data
     parsed_data = parse_processes(SAMPLE_FILE)
 
-    # Store parsed processes
     result = store_processes(
         parsed_data,
         source_file=SAMPLE_FILE,
         case_id="WRITER-TEST"
     )
 
-    # Verify database contents
     connection = sqlite3.connect(temporary_db)
 
     try:
@@ -62,7 +58,6 @@ def test_store_processes_in_database(tmp_path, monkeypatch):
     finally:
         connection.close()
 
-    # Assertions
     assert result["processes_stored"] == 288
     assert process_count == 288
     assert artifact_count == 288
@@ -70,7 +65,6 @@ def test_store_processes_in_database(tmp_path, monkeypatch):
     assert case_count == 1
     assert foreign_key_errors == []
 
-    # Verify source file hash
     expected_hash = hashlib.sha256(
         SAMPLE_FILE.read_bytes()
     ).hexdigest()
@@ -79,7 +73,6 @@ def test_store_processes_in_database(tmp_path, monkeypatch):
 
 
 def test_repeated_import_does_not_duplicate_records(tmp_path, monkeypatch):
-    # Use a temporary database
     temporary_db = tmp_path / "test_forensics.db"
     monkeypatch.setattr(db, "DATABASE_PATH", temporary_db)
 
@@ -87,14 +80,12 @@ def test_repeated_import_does_not_duplicate_records(tmp_path, monkeypatch):
 
     parsed_data = parse_processes(SAMPLE_FILE)
 
-    # First import
     first_result = store_processes(
         parsed_data,
         source_file=SAMPLE_FILE,
         case_id="REPEATED-IMPORT-TEST"
     )
 
-    # Second import of the same evidence
     second_result = store_processes(
         parsed_data,
         source_file=SAMPLE_FILE,
@@ -124,19 +115,16 @@ def test_repeated_import_does_not_duplicate_records(tmp_path, monkeypatch):
     finally:
         connection.close()
 
-    # First import should store all processes
     assert first_result["processes_stored"] == 288
-
-    # Second import should be detected as a duplicate
     assert second_result["already_imported"] is True
     assert second_result["processes_stored"] == 0
     assert second_result["evidence_id"] == first_result["evidence_id"]
 
-    # Database should not contain duplicated records
     assert process_count == 288
     assert artifact_count == 288
     assert evidence_count == 1
     assert case_count == 1
+
 
 def test_existing_case_is_preserved(tmp_path, monkeypatch):
     temporary_db = tmp_path / "test_forensics.db"
@@ -191,4 +179,59 @@ def test_existing_case_is_preserved(tmp_path, monkeypatch):
         "Original Description",
         "HOST-01",
         "active"
+    )
+
+
+def test_original_and_utc_timestamps_are_preserved(tmp_path, monkeypatch):
+    temporary_db = tmp_path / "test_forensics.db"
+    monkeypatch.setattr(db, "DATABASE_PATH", temporary_db)
+
+    db.initialize_database()
+
+    source_file = tmp_path / "process_sample.json"
+
+    source_file.write_text(
+        """
+        {
+            "artifact_type": "processes",
+            "processes": [
+                {
+                    "pid": 100,
+                    "ppid": 50,
+                    "name": "test.exe",
+                    "create_time_utc": "2026-12-02T10:30:00+02:00"
+                }
+            ]
+        }
+        """,
+        encoding="utf-8"
+    )
+
+    parsed_data = parse_processes(source_file)
+
+    store_processes(
+        parsed_data,
+        source_file=source_file,
+        case_id="TIMESTAMP-TEST"
+    )
+
+    connection = sqlite3.connect(temporary_db)
+
+    try:
+        timestamp_data = connection.execute("""
+            SELECT
+                original_timestamp,
+                original_timezone,
+                timestamp_utc
+            FROM "Artifact"
+            WHERE artifact_type = 'process'
+        """).fetchone()
+
+    finally:
+        connection.close()
+
+    assert timestamp_data == (
+        "2026-12-02T10:30:00+02:00",
+        "+02:00",
+        "2026-12-02T08:30:00.000000+00:00"
     )

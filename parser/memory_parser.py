@@ -93,8 +93,8 @@ def parse_memory_acquisition(file_path):
         "source_tool": data["source_tool"],
         "collection_tool": data["collection_tool"],
         "verification_timestamp_utc": data["verification_timestamp_utc"],
-        "acquisition_timestamp_utc": data["acquisition_timestamp_utc"],
-        "file_last_modified": data["file_last_modified"],
+        "acquisition_timestamp_utc": data.get("acquisition_timestamp_utc"),
+        "file_last_modified": data.get("file_last_modified"),
         "limitations": limitations,
         "raw_record": data,
     }

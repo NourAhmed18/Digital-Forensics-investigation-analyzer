@@ -109,7 +109,7 @@ def store_memory_acquisition(
             memory.get("collection_tool"),
             memory.get("verification_timestamp_utc"),
             "UTC",
-            "verified"
+            "hash_calculated"
         ))
 
         evidence_id = cursor.lastrowid

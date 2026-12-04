@@ -1,6 +1,9 @@
 
 import json
 from pathlib import Path
+from datetime import datetime
+
+from parser.timeutils import to_utc
 
 
 def _validate_optional_integer(value, field_name):
@@ -31,6 +34,43 @@ def _validate_count(data, field_name, actual_count):
         )
 
 
+def _normalize_process_timestamp(value, field_name):
+    if value is None:
+        return None
+
+    if not isinstance(value, str):
+        raise ValueError(
+            f"'{field_name}' must be a valid ISO timestamp or None"
+        )
+
+    normalized = to_utc(value)
+
+    if normalized is None:
+        raise ValueError(f"Invalid timestamp in '{field_name}'")
+
+    return normalized
+
+
+def _get_original_timezone(value):
+    if value is None:
+        return None
+
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+    if parsed.utcoffset() is None:
+        return "Unknown (naive timestamp)"
+
+    offset = parsed.strftime("%z")
+
+    if offset == "+0000":
+        return "UTC"
+
+    return f"{offset[:3]}:{offset[3:]}"
+
+
 def parse_processes(file_path):
     file_path = Path(file_path)
 
@@ -41,9 +81,7 @@ def parse_processes(file_path):
         raise ValueError("Process JSON root must be a dictionary")
 
     if data.get("artifact_type") != "processes":
-        raise ValueError(
-            "Invalid artifact type: expected 'processes'"
-        )
+        raise ValueError("Invalid artifact type: expected 'processes'")
 
     processes = data.get("processes", [])
 
@@ -71,6 +109,13 @@ def parse_processes(file_path):
         elif cmdline is not None and not isinstance(cmdline, str):
             cmdline = str(cmdline)
 
+        original_timestamp = process.get("create_time_utc")
+
+        start_time = _normalize_process_timestamp(
+            original_timestamp,
+            f"processes[{index}].create_time_utc"
+        )
+
         parsed_process = {
             "pid": process.get("pid"),
             "parent_pid": process.get("ppid"),
@@ -79,7 +124,11 @@ def parse_processes(file_path):
             "command_line": cmdline,
             "username": process.get("username"),
             "status": process.get("status"),
-            "start_time": process.get("create_time_utc"),
+            "original_timestamp": original_timestamp,
+            "original_timezone": _get_original_timezone(
+                original_timestamp
+            ),
+            "start_time": start_time,
             "end_time": None,
             "executable_sha256": process.get("sha256"),
         }

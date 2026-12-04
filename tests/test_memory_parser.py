@@ -99,3 +99,48 @@ def test_reject_non_object_json(tmp_path):
 
     with pytest.raises(ValueError):
         parse_memory_acquisition(file_path)
+
+def test_missing_optional_timestamps_return_none(tmp_path):
+    import json
+    from parser.memory_parser import parse_memory_acquisition
+
+    sample_path = Path(__file__).resolve().parent.parent / "sample_data" / "memory_acquisition_sample.json"
+
+    with sample_path.open("r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    data.pop("acquisition_timestamp_utc", None)
+    data.pop("file_last_modified", None)
+
+    test_file = tmp_path / "memory_without_optional_timestamps.json"
+    test_file.write_text(json.dumps(data), encoding="utf-8")
+
+    result = parse_memory_acquisition(test_file)
+
+    memory = result["memory_acquisition"]
+
+    assert memory["acquisition_timestamp_utc"] is None
+    assert memory["file_last_modified"] is None
+
+
+def test_null_optional_timestamps_are_allowed(tmp_path):
+    import json
+    from parser.memory_parser import parse_memory_acquisition
+
+    sample_path = Path(__file__).resolve().parent.parent / "sample_data" / "memory_acquisition_sample.json"
+
+    with sample_path.open("r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    data["acquisition_timestamp_utc"] = None
+    data["file_last_modified"] = None
+
+    test_file = tmp_path / "memory_with_null_timestamps.json"
+    test_file.write_text(json.dumps(data), encoding="utf-8")
+
+    result = parse_memory_acquisition(test_file)
+
+    memory = result["memory_acquisition"]
+
+    assert memory["acquisition_timestamp_utc"] is None
+    assert memory["file_last_modified"] is None
