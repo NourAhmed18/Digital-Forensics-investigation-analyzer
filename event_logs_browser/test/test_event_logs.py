@@ -1,6 +1,6 @@
-
 import json
 import subprocess
+import pytest
 
 from pathlib import Path
 
@@ -11,9 +11,8 @@ from event_logs_browser.windows.event_logs import (
 from event_logs_browser.common.hashing import calculate_sha256
 
 
+#
 def test_windows_event_logs_collection_success(tmp_path, monkeypatch):
-    """Test successful event log collection using a mocked wevtutil."""
-
     def mock_subprocess_run(
         command,
         capture_output,
@@ -69,11 +68,12 @@ def test_windows_event_logs_collection_success(tmp_path, monkeypatch):
         assert collected_file.is_file()
         assert artifact["sha256"] == calculate_sha256(
             str(collected_file)
-        )
+        )#
 
+#
 
 def test_windows_event_logs_collection_failure(tmp_path, monkeypatch):
-    """Test failed event log exports are recorded correctly."""
+    """Test failed event log exports are recorded and temp files are cleaned."""
 
     def mock_subprocess_run(
         command,
@@ -110,11 +110,23 @@ def test_windows_event_logs_collection_failure(tmp_path, monkeypatch):
 
     assert not Path(artifact["collected_path"]).exists()
 
+    # Verify that temporary directories were cleaned up.
+    output_dir = (
+        tmp_path
+        / "historical_artifacts"
+        / "event_logs"
+    )
+
+    remaining_directories = [
+        path for path in output_dir.iterdir()
+        if path.is_dir()
+    ]
+
+    assert remaining_directories == []
+    
 
 def test_empty_channels_rejected(tmp_path):
     """Test that an empty channel list is rejected."""
-
-    import pytest
 
     with pytest.raises(
         ValueError,
@@ -521,3 +533,84 @@ def test_existing_evidence_created_during_export_is_preserved(
     ]
 
     assert remaining_temp_dirs == []
+
+
+#Test Timeout Parameter Validation (Reject 0, negative, non-integer, and non-numeric values)
+@pytest.mark.parametrize(
+    "timeout",
+    [
+        0,
+        -1,
+        True,
+        1.5,
+        "300",
+        None,
+    ],
+)
+def test_invalid_timeout_values_are_rejected(tmp_path, timeout):
+    """Invalid timeout values must be rejected before collection."""
+
+    with pytest.raises(
+        ValueError,
+        match="timeout_seconds must be a positive integer"
+    ):
+        collect_windows_event_logs(
+            str(tmp_path),
+            channels=["Security"],
+            timeout_seconds=timeout
+        )
+        
+        
+#Test Reserved Windows filenames like CON, PRN, AUX, ...
+def test_reserved_windows_channel_name_is_sanitized(tmp_path, monkeypatch):
+    """Reserved Windows names must be prefixed to create safe filenames."""
+
+    import subprocess
+    from event_logs_browser.windows.event_logs import collect_windows_event_logs
+
+    def fake_run(command, **kwargs):
+        output_path = command[3]
+
+        with open(output_path, "wb") as f:
+            f.write(b"fake evtx content")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+
+    result = collect_windows_event_logs(
+        str(tmp_path),
+        channels=["CON"]
+    )
+
+    artifact = result["artifacts"][0]
+
+    assert artifact["status"] == "success"
+    assert artifact["artifact_name"] == "_CON.evtx"
+    assert (
+        tmp_path
+        / "historical_artifacts"
+        / "event_logs"
+        / "_CON.evtx"
+    ).exists()
+    
+    
+
+# Test Whitespace validation
+@pytest.mark.parametrize(
+    "channel",
+    [
+        " Security",
+        "Security ",
+        "\tSecurity",
+        "Security\t",
+    ],
+)
+def test_channels_with_surrounding_whitespace_are_rejected(
+    tmp_path, channel
+):
+    """Channel names with surrounding whitespace must be rejected."""
+
+    with pytest.raises(ValueError):
+        collect_windows_event_logs(
+            str(tmp_path),
+            channels=[channel]
+        )

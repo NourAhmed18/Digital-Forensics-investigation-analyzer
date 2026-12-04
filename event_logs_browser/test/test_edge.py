@@ -1,104 +1,112 @@
-﻿import json
+﻿
+import hashlib
+import json
 import sqlite3
-import tempfile
-from pathlib import Path
+
+import pytest
 
 from event_logs_browser.browsers.edge import collect_edge_artifacts
-from event_logs_browser.common.hashing import calculate_sha256
 
 
-EDGE_DB = (
-    Path.home()
-    / "AppData"
-    / "Local"
-    / "Microsoft"
-    / "Edge"
-    / "User Data"
-    / "Default"
-    / "History"
-)
+def sha256_file(file_path):
+    """Calculate SHA-256 to verify that the original database was not changed."""
+    digest = hashlib.sha256()
+
+    with open(file_path, "rb") as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(chunk)
+
+    return digest.hexdigest()
 
 
-def test_edge_collection():
+def test_collect_edge_artifacts(chromium_history_db, tmp_path):
+    """
+    Test Edge artifact collection using a synthetic History database.
 
-    assert EDGE_DB.is_file(), "Edge History database is missing."
+    Verify that:
+    - The collector creates the expected evidence files.
+    - Browsing history and downloads are extracted.
+    - The original database remains unchanged.
+    - The copied database is a valid SQLite database.
+    """
 
-    original_hash_before = calculate_sha256(str(EDGE_DB))
+    source_db = chromium_history_db
+    case_dir = tmp_path / "case"
 
-    with tempfile.TemporaryDirectory() as temp_dir:
+    original_hash = sha256_file(source_db)
 
-        result = collect_edge_artifacts(
-            source_db=str(EDGE_DB),
-            case_dir=temp_dir,
-            browser_profile="Default",
+    result = collect_edge_artifacts(
+        source_db=source_db,
+        case_dir=case_dir
+    )
+
+    output_dir = case_dir / "historical_artifacts" / "browser" / "edge"
+
+    evidence_db = output_dir / "evidence" / "History"
+    history_json = output_dir / "history.json"
+    downloads_json = output_dir / "downloads.json"
+    metadata_json = output_dir / "collection_metadata.json"
+
+    # Check that all expected output files were created.
+    assert evidence_db.exists()
+    assert history_json.exists()
+    assert downloads_json.exists()
+    assert metadata_json.exists()
+
+    # Check extracted browsing history.
+    with open(history_json, encoding="utf-8") as file:
+        history = json.load(file)
+
+    assert len(history) == 1
+    assert history[0]["url"] == "https://example.com"
+
+    # Check extracted downloads.
+    with open(downloads_json, encoding="utf-8") as file:
+        downloads = json.load(file)
+
+    assert len(downloads) == 1
+    assert downloads[0]["target_path"] == "C:/Downloads/test.pdf"
+
+    # Verify that the original source database was not modified.
+    assert sha256_file(source_db) == original_hash
+
+    # Verify the snapshot hash recorded by the collector.
+    with open(metadata_json, encoding="utf-8") as file:
+        metadata = json.load(file)
+
+    assert sha256_file(evidence_db) == metadata["snapshot_sha256"]
+
+    # Verify that the original database was not modified.
+    assert sha256_file(source_db) == original_hash
+
+    # Verify that the copied database is a valid SQLite database.
+    connection = sqlite3.connect(evidence_db)
+
+    integrity_result = connection.execute(
+        "PRAGMA integrity_check"
+    ).fetchone()[0]
+
+    connection.close()
+
+    assert integrity_result == "ok"
+
+
+def test_edge_missing_database(tmp_path):
+    """
+    Test the collector's behavior when the source History database
+    does not exist.
+
+    The collector should raise FileNotFoundError and should not
+    create a misleading evidence package.
+    """
+
+    missing_db = tmp_path / "missing" / "History"
+    case_dir = tmp_path / "case"
+
+    with pytest.raises(FileNotFoundError):
+        collect_edge_artifacts(
+            source_db=missing_db,
+            case_dir=case_dir
         )
 
-        output_dir = (
-            Path(temp_dir)
-            / "historical_artifacts"
-            / "browser"
-            / "edge"
-        )
-
-        evidence_copy = output_dir / "evidence" / "History"
-        history_path = output_dir / "history.json"
-        downloads_path = output_dir / "downloads.json"
-        metadata_path = output_dir / "collection_metadata.json"
-
-        assert evidence_copy.is_file()
-        assert history_path.is_file()
-        assert downloads_path.is_file()
-        assert metadata_path.is_file()
-
-        history = json.loads(history_path.read_text(encoding="utf-8"))
-        downloads = json.loads(downloads_path.read_text(encoding="utf-8"))
-        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-
-        assert result["browser"] == "Microsoft Edge"
-        assert result["browser_profile"] == "Default"
-        assert result["integrity_verified"] is True
-
-        assert len(history) == result["history_records"]
-        assert len(downloads) == result["download_records"]
-
-        assert metadata["browser"] == "Microsoft Edge"
-        assert metadata["browser_profile"] == "Default"
-        assert metadata["integrity_verified"] is True
-
-        snapshot_hash = calculate_sha256(str(evidence_copy))
-        assert snapshot_hash == result["artifacts"]["History"]["sha256"]
-
-        connection = sqlite3.connect(
-            f"{evidence_copy.resolve().as_uri()}?mode=ro",
-            uri=True,
-        )
-
-        try:
-            integrity = connection.execute(
-                "PRAGMA integrity_check"
-            ).fetchone()[0]
-        finally:
-            connection.close()
-
-        assert integrity == "ok"
-
-        original_hash_after = calculate_sha256(str(EDGE_DB))
-        assert original_hash_before == original_hash_after, (
-            "Original Edge database was modified!"
-        )
-
-        print("[PASS] Edge SQLite snapshot created")
-        print("[PASS] History JSON created")
-        print("[PASS] Downloads JSON created")
-        print("[PASS] Collection metadata created")
-        print("[PASS] Snapshot SHA-256 verified")
-        print("[PASS] SQLite integrity check passed")
-        print("[PASS] Original database remained unchanged")
-
-        print(f"\nHistory records: {len(history)}")
-        print(f"Download records: {len(downloads)}")
-
-
-if __name__ == "__main__":
-    test_edge_collection()
-    print("\nAll Edge collection tests passed!")
+    assert not case_dir.exists()
