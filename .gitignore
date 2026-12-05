@@ -1,2 +1,10 @@
 __pycache__/
 *.py[cod]
+
+# Generated forensic outputs (may contain sensitive data)
+output/*
+
+# Physical memory images (large and sensitive)
+evidence/memory/*
+!output/.gitkeep
+!evidence/memory/.gitkeep
