@@ -239,5 +239,3 @@ class YaraScanner:
             "suspicious_count": len(suspicious_files),
             "results": results
         }
-
-

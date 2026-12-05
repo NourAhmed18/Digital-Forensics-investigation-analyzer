@@ -1,8 +1,8 @@
 # Precision Test Report — Role 6
 
-**Project:** Digital Forensics Investigation & Analyzer  
-**Component:** YARA Detection & Anomaly Analysis  
-**Status:** Executed — PASS (16/16 exact rule-set matches)  
+**Project:** Digital Forensics Investigation & Analyzer
+**Component:** YARA Detection & Anomaly Analysis
+**Status:** Executed — PASS (16/16 exact rule-set matches)
 **Report version:** 1.1
 
 ## 1. Objective and test environment

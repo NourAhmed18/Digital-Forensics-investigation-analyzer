@@ -1,9 +1,12 @@
 
-import psutil
+"""Process collection and process-tree generation."""
+
 import hashlib
 import json
 from pathlib import Path
 from datetime import datetime, timezone
+
+import psutil
 
 
 def calculate_sha256(file_path, cache=None):
@@ -12,6 +15,8 @@ def calculate_sha256(file_path, cache=None):
 
     if not file_path:
         return None
+
+    file_path = str(file_path)
 
     if file_path in cache:
         return cache[file_path]
@@ -47,10 +52,7 @@ def collect_processes():
             pid = info["pid"]
             ppid = info["ppid"]
 
-            if not info["name"]:
-                continue
-
-            if pid == ppid:
+            if not info["name"] or pid == ppid:
                 continue
 
             creation_time = info["create_time"]
@@ -74,7 +76,11 @@ def collect_processes():
                 )
             }
 
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
+        except (
+            psutil.NoSuchProcess,
+            psutil.AccessDenied,
+            psutil.ZombieProcess
+        ):
             continue
 
     return processes
@@ -103,7 +109,6 @@ def build_tree(processes):
 
         return node
 
-    # Start with processes whose parents were not collected.
     roots = [
         pid for pid, info in processes.items()
         if info["ppid"] not in processes
@@ -115,8 +120,6 @@ def build_tree(processes):
         if pid not in visited:
             tree.append(build_node(pid))
 
-    # Include any remaining processes, such as unusual
-    # orphaned or cyclic relationships.
     for pid in sorted(processes):
         if pid not in visited:
             tree.append(build_node(pid))
@@ -124,10 +127,11 @@ def build_tree(processes):
     return tree
 
 
-if __name__ == "__main__":
-    project_dir = Path(__file__).resolve().parent.parent
-    output_dir = project_dir / "output"
-    output_dir.mkdir(exist_ok=True)
+def write_processes(output_file):
+    """Collect processes and save their JSON artifact to the given path."""
+
+    output_file = Path(output_file)
+    output_file.parent.mkdir(parents=True, exist_ok=True)
 
     processes = collect_processes()
     tree = build_tree(processes)
@@ -148,12 +152,19 @@ if __name__ == "__main__":
         "process_tree": tree
     }
 
-    output_file = output_dir / "processes.json"
+    with output_file.open("w", encoding="utf-8") as file:
+        json.dump(result, file, indent=2, ensure_ascii=False, default=str)
 
-    with open(output_file, "w", encoding="utf-8") as file:
-        json.dump(result, file, indent=2, default=str)
+    return result
+
+
+if __name__ == "__main__":
+    project_dir = Path(__file__).resolve().parent.parent
+    output_file = project_dir / "output" / "processes.json"
+
+    result = write_processes(output_file)
 
     print(
-        f"Done! Saved {len(processes)} processes "
+        f"Done! Saved {result['process_count']} processes "
         f"to {output_file}"
     )

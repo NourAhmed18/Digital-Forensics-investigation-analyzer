@@ -7,9 +7,18 @@ venv/
 __pycache__/
 *.py[cod]
 
-# Local database and generated output
-output/
+# Generated forensic outputs (may contain sensitive data)
+output/*
+!output/.gitkeep
+
+# Physical memory images (large and sensitive)
+evidence/memory/*
+!evidence/memory/.gitkeep
+
+# Local generated test output
 test_output/
+
+# Local databases
 *.sqlite
 *.sqlite3
 *.db
