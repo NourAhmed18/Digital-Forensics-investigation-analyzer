@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "collected_at_utc": "2026-12-01T00:21:54.805537+00:00",
+  "operating_system": {
+    "system": "Windows",
+    "release": "11",
+    "version": "10.0.26300",
+    "distribution": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "python_version": "3.12.11"
+  },
+  "hostname": "LAPTOP-6H4PS1BO",
+  "username": "abeer",
+  "privilege": {
+    "is_privileged": false,
+    "check_method": "windows IsUserAnAdmin"
+  },
+  "environment": {
+    "process_id": 12576,
+    "working_directory": "C:\\Users\\abeer\\AppData\\Local\\Temp\\host-info-collector-test"
+  }
+}

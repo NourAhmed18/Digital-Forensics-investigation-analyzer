@@ -193,4 +193,7 @@ These results are point-in-time validation results from the tested Windows syste
 - Network connections and interfaces collector.
 - Persistence artifacts collector.
 - Memory evidence metadata and verification module.
-- JSON evidence outputs generated locally.
+- Memory acquisition documentation and verification wrapper.
+- JSON evidence outputs generated locally.- Memory evidence metadata and verification module.
+- Memory acquisition documentation and verification wrapper.
+- JSON evidence outputs generated locally

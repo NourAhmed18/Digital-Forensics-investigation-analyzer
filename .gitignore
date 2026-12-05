@@ -1,10 +1,27 @@
+# Python virtual environment
+.venv/
+venv/
+.env
+
+# Python cache
 __pycache__/
 *.py[cod]
 
 # Generated forensic outputs (may contain sensitive data)
 output/*
+!output/.gitkeep
 
 # Physical memory images (large and sensitive)
 evidence/memory/*
-!output/.gitkeep
 !evidence/memory/.gitkeep
+
+# Local generated test output
+test_output/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Pytest cache
+.pytest_cache/

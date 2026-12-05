@@ -1,0 +1,14 @@
+{
+  "repeats": 5,
+  "cases_per_repeat": 180,
+  "seconds": [
+    0.029288599966093898,
+    0.02634719992056489,
+    0.02471500006504357,
+    0.02473969990387559,
+    0.029957400052808225
+  ],
+  "median_seconds": 0.02634719992056489,
+  "bytes_per_repeat": 6304098,
+  "scope": "in-memory synthetic scan only; compilation excluded"
+}
