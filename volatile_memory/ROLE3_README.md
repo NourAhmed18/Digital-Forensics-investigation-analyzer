@@ -87,9 +87,9 @@ The Python memory module verifies the image's existence, size, and SHA-256 hash 
 - Memory acquisition is performed separately using FTK Imager.
 - A matching SHA-256 hash verifies file consistency, but does not independently establish the authenticity of the original acquisition.
 
-### Role 3 Deliverables
 - Process collector and process tree.
-- Network connections collector.
+- Network connections and interfaces collector.
 - Persistence artifacts collector.
+- Memory evidence metadata and verification module.
 - Memory acquisition documentation and verification wrapper.
-- JSON evidence outputs.
+- JSON evidence outputs generated locally.
