@@ -122,24 +122,33 @@ def parse_network(file_path):
 
     _validate_count(data, "connection_count", len(parsed_connections))
     _validate_count(data, "listening_count", listening_count)
+    interfaces = data.get("interfaces", {})
 
+   interfaces = data.get("interfaces", {})
+        if not isinstance(interfaces, dict):
+        raise ValueError("'interfaces' must be a dictionary")
     metadata = {
         "artifact_type": data.get("artifact_type"),
         "source_tool": data.get("source_tool"),
         "command": data.get("command"),
         "collected_at_utc": data.get("collected_at_utc"),
         "collection_error": data.get("collection_error"),
+        "interface_collection_error": data.get(
+            "interface_collection_error"
+        ),
         "limitations": data.get("limitations"),
         "connection_count": data.get("connection_count"),
         "listening_count": data.get("listening_count"),
-        "interfaces": data.get("interfaces"),
+        "skipped_connection_count": data.get(
+            "skipped_connection_count"
+        ),
+        "interfaces": interfaces,
     }
 
     return {
         "metadata": metadata,
         "connections": parsed_connections,
     }
-
 
 if __name__ == "__main__":
     sample_file = (

@@ -194,6 +194,4 @@ These results are point-in-time validation results from the tested Windows syste
 - Persistence artifacts collector.
 - Memory evidence metadata and verification module.
 - Memory acquisition documentation and verification wrapper.
-- JSON evidence outputs generated locally.- Memory evidence metadata and verification module.
-- Memory acquisition documentation and verification wrapper.
-- JSON evidence outputs generated locally
+- JSON evidence outputs generated locally.
