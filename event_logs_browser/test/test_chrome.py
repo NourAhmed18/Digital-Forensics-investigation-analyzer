@@ -2,10 +2,14 @@
 import hashlib
 import json
 import sqlite3
-
+from pathlib import Path
 import pytest
+import event_logs_browser.browsers.chrome as chrome_module
 
-from event_logs_browser.browsers.chrome import collect_chrome_artifacts
+from event_logs_browser.browsers.chrome import (
+    collect_chrome_artifacts,
+    create_sqlite_snapshot,
+)
 
 
 def sha256_file(file_path):
@@ -112,3 +116,302 @@ def test_chrome_missing_database(tmp_path):
         )
 
     assert not case_dir.exists()
+
+
+#Successful Snapshot Creation Tests
+def create_test_database(db_path):
+    """Create a small SQLite database for snapshot tests."""
+    connection = sqlite3.connect(db_path)
+
+    connection.execute(
+        "CREATE TABLE history (id INTEGER PRIMARY KEY, url TEXT)"
+    )
+
+    connection.executemany(
+        "INSERT INTO history (url) VALUES (?)",
+        [
+            ("https://example.com",),
+            ("https://example.org",),
+        ],
+    )
+
+    connection.commit()
+    connection.close()
+
+
+def calculate_test_hash(file_path):
+    return hashlib.sha256(file_path.read_bytes()).hexdigest()
+
+
+def test_create_sqlite_snapshot_success(tmp_path):
+    source_db = tmp_path / "source.sqlite"
+    snapshot_db = tmp_path / "snapshot.sqlite"
+
+    create_test_database(source_db)
+
+    original_hash = calculate_test_hash(source_db)
+
+    create_sqlite_snapshot(source_db, snapshot_db)
+
+    assert snapshot_db.exists()
+    assert snapshot_db.stat().st_size > 0
+
+    # Verify that the snapshot contains the expected records.
+    connection = sqlite3.connect(
+        f"{snapshot_db.as_uri()}?mode=ro",
+        uri=True,
+    )
+
+    rows = connection.execute(
+        "SELECT url FROM history ORDER BY id"
+    ).fetchall()
+
+    connection.close()
+
+    assert rows == [
+        ("https://example.com",),
+        ("https://example.org",),
+    ]
+
+    # Verify that the original database was not modified.
+    assert calculate_test_hash(source_db) == original_hash
+
+    # Verify that no temporary files were left behind.
+    assert list(tmp_path.glob(".snapshot.sqlite.*.tmp")) == []
+
+
+def test_create_sqlite_snapshot_missing_source(tmp_path):
+    source_db = tmp_path / "missing.sqlite"
+    snapshot_db = tmp_path / "snapshot.sqlite"
+
+    with pytest.raises(FileNotFoundError):
+        create_sqlite_snapshot(source_db, snapshot_db)
+
+    assert not snapshot_db.exists()
+
+
+def test_create_sqlite_snapshot_existing_destination(tmp_path):
+    source_db = tmp_path / "source.sqlite"
+    snapshot_db = tmp_path / "snapshot.sqlite"
+
+    create_test_database(source_db)
+    snapshot_db.write_bytes(b"existing evidence")
+
+    with pytest.raises(FileExistsError):
+        create_sqlite_snapshot(source_db, snapshot_db)
+
+    # Existing evidence must remain unchanged.
+    assert snapshot_db.read_bytes() == b"existing evidence"
+
+
+def test_create_sqlite_snapshot_invalid_timeout(tmp_path):
+    source_db = tmp_path / "source.sqlite"
+    snapshot_db = tmp_path / "snapshot.sqlite"
+
+    create_test_database(source_db)
+
+    with pytest.raises(ValueError):
+        create_sqlite_snapshot(
+            source_db,
+            snapshot_db,
+            timeout_seconds=0,
+        )
+
+    assert not snapshot_db.exists()
+
+
+def test_create_sqlite_snapshot_failure_cleanup(tmp_path):
+    source_db = tmp_path / "invalid.sqlite"
+    snapshot_db = tmp_path / "snapshot.sqlite"
+
+    source_db.write_bytes(b"not a sqlite database")
+
+    with pytest.raises(
+        RuntimeError,
+        match="DatabaseError: file is not a database",
+    ):
+        create_sqlite_snapshot(source_db, snapshot_db)
+
+    assert not snapshot_db.exists()
+    assert list(tmp_path.glob(".snapshot.sqlite.*.tmp")) == []
+    
+    
+#Timeout test
+
+def test_create_sqlite_snapshot_timeout_cleanup(tmp_path, monkeypatch):
+    source_db = tmp_path / "source.sqlite"
+    snapshot_db = tmp_path / "snapshot.sqlite"
+
+    source_db.write_bytes(b"mock source")
+
+    class FakeQueue:
+        def close(self):
+            pass
+
+        def join_thread(self):
+            pass
+
+    class FakeProcess:
+        def __init__(self, *args, **kwargs):
+            self.terminated = False
+            self.exitcode = None
+
+        def start(self):
+            pass
+
+        def join(self, timeout=None):
+            pass
+
+        def is_alive(self):
+            return not self.terminated
+
+        def terminate(self):
+            self.terminated = True
+            self.exitcode = -15
+
+    class FakeContext:
+        def Queue(self):
+            return FakeQueue()
+
+        def Process(self, *args, **kwargs):
+            return FakeProcess(*args, **kwargs)
+
+    monkeypatch.setattr(
+        chrome_module.multiprocessing,
+        "get_context",
+        lambda method: FakeContext(),
+    )
+
+    with pytest.raises(TimeoutError):
+        chrome_module.create_sqlite_snapshot(
+            source_db,
+            snapshot_db,
+            timeout_seconds=1,
+        )
+
+    assert not snapshot_db.exists()
+    assert list(tmp_path.glob(".snapshot.sqlite.*.tmp")) == []
+    
+    
+    
+
+def test_collect_all_chrome_profiles_structure(tmp_path, monkeypatch):
+    source_root = tmp_path / "Chrome User Data"
+    case_dir = tmp_path / "case"
+
+    # Create two synthetic Chrome profiles.
+    for profile_name in ["Default", "Profile 1"]:
+        profile_dir = source_root / profile_name
+        profile_dir.mkdir(parents=True)
+        (profile_dir / "History").write_bytes(b"synthetic database")
+
+    def fake_collect(
+        source_db,
+        case_dir,
+        browser_profile=None,
+        direct_output=False
+    ):
+        profile_output = Path(case_dir)
+        profile_output.mkdir(parents=True)
+
+        (profile_output / "collection_metadata.json").write_text(
+            "{}",
+            encoding="utf-8"
+        )
+
+        return {
+            "history_records": 10,
+            "download_records": 2,
+            "integrity_verified": True,
+            "source_unchanged": True
+        }
+
+    monkeypatch.setattr(
+        chrome_module,
+        "collect_chrome_artifacts",
+        fake_collect
+    )
+
+    result = chrome_module.collect_all_chrome_profiles(
+        vss_user_data_dir=str(source_root),
+        case_dir=str(case_dir)
+    )
+
+    browser_root = (
+        case_dir / "historical_artifacts" / "browser" / "chrome"
+    )
+
+    # Verify the expected directory structure.
+    assert (browser_root / "profiles" / "Default").is_dir()
+    assert (browser_root / "profiles" / "Profile 1").is_dir()
+    assert (browser_root / "summary.json").is_file()
+
+    # Verify summary values.
+    assert result["profiles_discovered"] == 2
+    assert result["profiles_collected"] == 2
+    assert result["profiles_failed"] == 0
+    assert result["total_history_records"] == 20
+    assert result["total_download_records"] == 4
+    assert result["integrity_verified"] is True
+
+    # Verify summary file contents.
+    summary = json.loads(
+        (browser_root / "summary.json").read_text(encoding="utf-8")
+    )
+
+    assert summary["browser"] == "Google Chrome"
+    assert len(summary["profiles"]) == 2
+
+
+def test_collect_all_chrome_profiles_continues_after_failure(
+    tmp_path,
+    monkeypatch
+):
+    source_root = tmp_path / "Chrome User Data"
+    case_dir = tmp_path / "case"
+
+    for profile_name in ["Default", "Profile 1"]:
+        profile_dir = source_root / profile_name
+        profile_dir.mkdir(parents=True)
+        (profile_dir / "History").write_bytes(b"synthetic database")
+
+    def fake_collect(
+        source_db,
+        case_dir,
+        browser_profile=None,
+        direct_output=False
+    ):
+        if browser_profile == "Default":
+            raise RuntimeError("Simulated collection failure")
+
+        profile_output = Path(case_dir)
+        profile_output.mkdir(parents=True)
+
+        return {
+            "history_records": 5,
+            "download_records": 1,
+            "integrity_verified": True,
+            "source_unchanged": True
+        }
+
+    monkeypatch.setattr(
+        chrome_module,
+        "collect_chrome_artifacts",
+        fake_collect
+    )
+
+    result = chrome_module.collect_all_chrome_profiles(
+        vss_user_data_dir=str(source_root),
+        case_dir=str(case_dir)
+    )
+
+    assert result["profiles_discovered"] == 2
+    assert result["profiles_collected"] == 1
+    assert result["profiles_failed"] == 1
+
+    assert result["failed_profiles"][0]["browser_profile"] == "Default"
+    assert result["profiles"][0]["browser_profile"] == "Profile 1"
+
+    assert result["total_history_records"] == 5
+    assert result["total_download_records"] == 1
+    assert result["integrity_verified"] is True

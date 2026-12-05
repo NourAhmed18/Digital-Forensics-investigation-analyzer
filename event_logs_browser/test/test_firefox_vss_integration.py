@@ -67,7 +67,12 @@ def test_firefox_vss_integration():
     # This test does not create or delete snapshots.
     snapshot_id = "{2658473C-725A-45BD-AD54-A03D74A68CB0}"
 
-    snapshot_device = get_existing_snapshot_device(snapshot_id)
+    try:
+        snapshot_device = get_existing_snapshot_device(snapshot_id)
+    except RuntimeError as exc:
+        if "Requested VSS snapshot was not found." in str(exc):
+            pytest.skip("Required VSS snapshot is not available.")
+        raise
 
     # Identify the current Windows user profile.
     system_drive = os.environ["SystemDrive"] + "\\"

@@ -44,7 +44,7 @@ def test_windows_event_logs_collection_success(tmp_path, monkeypatch):
     metadata_path = (
         tmp_path
         / "historical_artifacts"
-        / "event_logs"
+        / "windows_logs"
         / "event_logs_metadata.json"
     )
 
@@ -114,7 +114,7 @@ def test_windows_event_logs_collection_failure(tmp_path, monkeypatch):
     output_dir = (
         tmp_path
         / "historical_artifacts"
-        / "event_logs"
+        / "windows_logs"
     )
 
     remaining_directories = [
@@ -144,7 +144,7 @@ def test_existing_evidence_not_overwritten(tmp_path, monkeypatch):
     output_dir = (
         tmp_path
         / "historical_artifacts"
-        / "event_logs"
+        / "windows_logs"
     )
 
     output_dir.mkdir(parents=True)
@@ -183,7 +183,7 @@ def test_existing_metadata_prevents_collection(tmp_path, monkeypatch):
     output_dir = (
         tmp_path
         / "historical_artifacts"
-        / "event_logs"
+        / "windows_logs"
     )
     output_dir.mkdir(parents=True)
 
@@ -355,7 +355,7 @@ def test_metadata_save_failure_preserves_collected_evidence(
     evidence_file = (
         tmp_path
         / "historical_artifacts"
-        / "event_logs"
+        / "windows_logs"
         / "Security.evtx"
     )
 
@@ -449,7 +449,7 @@ def test_event_log_export_timeout_is_recorded(tmp_path, monkeypatch):
     output_dir = (
         tmp_path
         / "historical_artifacts"
-        / "event_logs"
+        / "windows_logs"
     )
 
     remaining_files = list(output_dir.glob("*.evtx"))
@@ -476,7 +476,7 @@ def test_existing_evidence_created_during_export_is_preserved(
     output_dir = (
         tmp_path
         / "historical_artifacts"
-        / "event_logs"
+        / "windows_logs"
     )
     output_dir.mkdir(parents=True)
 
@@ -588,7 +588,7 @@ def test_reserved_windows_channel_name_is_sanitized(tmp_path, monkeypatch):
     assert (
         tmp_path
         / "historical_artifacts"
-        / "event_logs"
+        / "windows_logs"
         / "_CON.evtx"
     ).exists()
     

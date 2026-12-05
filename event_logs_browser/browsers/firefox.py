@@ -4,8 +4,43 @@ import sqlite3
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit
-
+import os
 from event_logs_browser.common.hashing import calculate_sha256
+
+
+
+def _discover_firefox_profiles_dir():
+    """Discover Firefox profiles directory for the current OS."""
+
+    if os.name == "nt":
+        appdata = os.environ.get("APPDATA")
+
+        if not appdata:
+            raise EnvironmentError(
+                "APPDATA environment variable is not available"
+            )
+
+        return Path(appdata) / "Mozilla" / "Firefox" / "Profiles"
+
+    if os.name == "posix":
+        home = Path.home()
+
+        candidates = [
+            home / ".mozilla" / "firefox",
+            home / "snap" / "firefox" / "common" / ".mozilla" / "firefox",
+            home / ".var" / "app" / "org.mozilla.firefox" / ".mozilla" / "firefox",
+        ]
+
+        for candidate in candidates:
+            if candidate.is_dir():
+                return candidate
+
+        return candidates[0]
+
+    raise OSError(
+        f"Unsupported operating system: {os.name}"
+    )
+
 
 
 def create_sqlite_snapshot(
@@ -191,7 +226,8 @@ def collect_firefox_artifacts(
     case_dir: str,
     profile_name: str | None = None,
     user_name: str | None = None,
-    user_sid: str | None = None
+    user_sid: str | None = None,
+    direct_output: bool = False
 ) -> dict:
     """
     Collect Firefox browsing history and download records.
@@ -208,13 +244,6 @@ def collect_firefox_artifacts(
         )
 
 
-    output_dir = (
-        Path(case_dir)
-        / "historical_artifacts"
-        / "browser"
-        / "firefox"
-    )
-
     if user_name is not None:
         if (
             not user_name
@@ -222,14 +251,6 @@ def collect_firefox_artifacts(
             or Path(user_name).name != user_name
         ):
             raise ValueError("Invalid Windows username")
-
-        user_folder = user_name
-
-        if user_sid:
-            safe_sid = user_sid.replace("\\", "_").replace("/", "_")
-            user_folder = f"{user_name}_{safe_sid}"
-
-        output_dir = output_dir / user_folder
 
     if profile_name is not None:
         if (
@@ -239,7 +260,28 @@ def collect_firefox_artifacts(
         ):
             raise ValueError("Invalid Firefox profile name")
 
-        output_dir = output_dir / profile_name
+    if direct_output:
+        output_dir = Path(case_dir)
+
+    else:
+        output_dir = (
+            Path(case_dir)
+            / "historical_artifacts"
+            / "browser"
+            / "firefox"
+        )
+
+        if user_name is not None:
+            user_folder = user_name
+
+            if user_sid:
+                safe_sid = user_sid.replace("\\", "_").replace("/", "_")
+                user_folder = f"{user_name}_{safe_sid}"
+
+            output_dir = output_dir / user_folder
+
+        if profile_name is not None:
+            output_dir = output_dir / profile_name
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -266,10 +308,14 @@ def collect_firefox_artifacts(
                 f"Output already exists: {file_path}"
             )
 
+    source_hash_before = calculate_sha256(str(source))
     create_sqlite_snapshot(
         source,
         evidence_copy
     )
+    
+    source_hash_after = calculate_sha256(str(source))
+    source_unchanged = source_hash_before == source_hash_after
 
     snapshot_hash = calculate_sha256(
         str(evidence_copy)
@@ -365,6 +411,9 @@ def collect_firefox_artifacts(
         }
     },
         "snapshot_sha256": snapshot_hash,
+        "source_sha256_before": source_hash_before,
+        "source_sha256_after": source_hash_after,
+        "source_unchanged": source_unchanged,
         "integrity_verified": True,
         "history_records": len(history),
         "download_records": len(downloads),
@@ -409,9 +458,10 @@ def collect_firefox_artifacts(
     return result
 
 
+
 def collect_all_firefox_profiles(
-    firefox_profiles_dir: str,
-    case_dir: str,
+    firefox_profiles_dir: str | None = None,
+    case_dir: str | None = None,
     user_name: str | None = None,
     user_sid: str | None = None
 ) -> dict:
@@ -419,11 +469,18 @@ def collect_all_firefox_profiles(
     Collect Firefox artifacts from all profiles in a directory.
     """
 
-    profiles_root = Path(firefox_profiles_dir)
+    if not case_dir:
+        raise ValueError("case_dir is required")
+
+    profiles_root = (
+        Path(firefox_profiles_dir)
+        if firefox_profiles_dir
+        else _discover_firefox_profiles_dir()
+    )
 
     if not profiles_root.is_dir():
         raise NotADirectoryError(
-            f"Firefox profiles directory not found: {firefox_profiles_dir}"
+            f"Firefox profiles directory not found: {profiles_root}"
         )
 
     profile_dirs = sorted(
@@ -441,69 +498,94 @@ def collect_all_firefox_profiles(
             f"No Firefox profiles containing places.sqlite found in: {profiles_root}"
         )
 
-    output_root = (
+    browser_output_root = (
         Path(case_dir)
         / "historical_artifacts"
         / "browser"
         / "firefox"
     )
 
-    if user_name:
+    if user_name is not None:
+        if (
+            not user_name
+            or user_name in (".", "..")
+            or Path(user_name).name != user_name
+        ):
+            raise ValueError("Invalid Windows username")
+
         user_folder = user_name
 
         if user_sid:
             safe_sid = user_sid.replace("\\", "_").replace("/", "_")
             user_folder = f"{user_name}_{safe_sid}"
 
-        output_root = output_root / user_folder
+        browser_output_root = browser_output_root / user_folder
 
-    output_root.mkdir(parents=True, exist_ok=True)
+    profiles_output_root = browser_output_root / "profiles"
+    summary_path = browser_output_root / "summary.json"
+
+    if browser_output_root.exists() and any(browser_output_root.iterdir()):
+        raise FileExistsError(
+            f"Firefox output directory is not empty: {browser_output_root}"
+        )
+
+    profiles_output_root.mkdir(parents=True, exist_ok=True)
 
     summary = {
         "browser": "Mozilla Firefox",
         "profiles_discovered": len(profile_dirs),
         "profiles_collected": 0,
+        "profiles_failed": 0,
         "total_history_records": 0,
         "total_download_records": 0,
         "integrity_verified": True,
-        "profiles": []
+        "profiles": [],
+        "failed_profiles": []
     }
 
     for profile_dir in profile_dirs:
-
         source_db = profile_dir / "places.sqlite"
+        profile_output_dir = profiles_output_root / profile_dir.name
 
-        result = collect_firefox_artifacts(
-            str(source_db),
-            case_dir,
-            profile_name=profile_dir.name,
-            user_name=user_name,
-            user_sid=user_sid
-        )
-
-        profile_result = {
-            "browser_profile": profile_dir.name,
-            "history_records": result["history_records"],
-            "download_records": result["download_records"],
-            "integrity_verified": result["integrity_verified"],
-            "metadata_path": str(
-                output_root
-                / profile_dir.name
-                / "collection_metadata.json"
+        try:
+            result = collect_firefox_artifacts(
+                str(source_db),
+                str(profile_output_dir),
+                profile_name=profile_dir.name,
+                user_name=user_name,
+                user_sid=user_sid,
+                direct_output=True
             )
-        }
 
-        summary["profiles"].append(profile_result)
-        summary["profiles_collected"] += 1
-        summary["total_history_records"] += result["history_records"]
-        summary["total_download_records"] += result["download_records"]
+            profile_result = {
+                "browser_profile": profile_dir.name,
+                "history_records": result["history_records"],
+                "download_records": result["download_records"],
+                "integrity_verified": result["integrity_verified"],
+                "source_unchanged": result["source_unchanged"],
+                "metadata_path": str(
+                    profile_output_dir / "collection_metadata.json"
+                )
+            }
 
-    summary_path = output_root / "summary.json"
+            summary["profiles"].append(profile_result)
+            summary["profiles_collected"] += 1
+            summary["total_history_records"] += result["history_records"]
+            summary["total_download_records"] += result["download_records"]
 
-    if summary_path.exists():
-        raise FileExistsError(
-            f"Summary already exists: {summary_path}"
-        )
+            if not result["integrity_verified"]:
+                summary["integrity_verified"] = False
+
+        except Exception as error:
+            summary["profiles_failed"] += 1
+            summary["integrity_verified"] = False
+
+            summary["failed_profiles"].append({
+                "browser_profile": profile_dir.name,
+                "source_path": str(source_db.resolve()),
+                "error": str(error),
+                "error_type": type(error).__name__
+            })
 
     summary["summary_path"] = str(summary_path.resolve())
 

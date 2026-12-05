@@ -140,7 +140,7 @@ def collect_windows_event_logs(
     output_dir = (
         case_path
         / "historical_artifacts"
-        / "event_logs"
+        / "windows_logs"
     )
 
     output_dir.mkdir(parents=True, exist_ok=True)
