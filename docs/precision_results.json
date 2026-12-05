@@ -1,0 +1,2271 @@
+{
+  "timestamp": "2026-11-29T00:19:56.306356+00:00",
+  "python": "3.12.6",
+  "yara_version": "4.5.4",
+  "scope": "synthetic regression fixtures only",
+  "tp": 70,
+  "fp": 0,
+  "tn": 110,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "accuracy": 1.0,
+  "f1": 1.0,
+  "false_positive_rate": 0.0,
+  "exact_rule_matches": 180,
+  "total": 180,
+  "unique_fixture_hashes": 112,
+  "per_rule": {
+    "Persistence_RunKey_Script": {
+      "tp": 13,
+      "fp": 0,
+      "tn": 167,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "Persistence_Startup_Script": {
+      "tp": 13,
+      "fp": 0,
+      "tn": 167,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "DLL_Process_Manipulation_Indicators": {
+      "tp": 13,
+      "fp": 0,
+      "tn": 167,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "DLL_Dynamic_Resolution_Indicators": {
+      "tp": 13,
+      "fp": 0,
+      "tn": 167,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "Webshell_PHP_Request_Execution": {
+      "tp": 14,
+      "fp": 0,
+      "tn": 166,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "Webshell_ASPX_Process_Indicators": {
+      "tp": 13,
+      "fp": 0,
+      "tn": 167,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0
+    }
+  },
+  "per_group": {
+    "persistence_positive": {
+      "tp": 20,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": null
+    },
+    "dll_positive": {
+      "tp": 20,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": null
+    },
+    "webshell_positive": {
+      "tp": 20,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": null
+    },
+    "persistence_negative": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 30,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "accuracy": 1.0,
+      "f1": null,
+      "false_positive_rate": 0.0
+    },
+    "dll_negative": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 30,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "accuracy": 1.0,
+      "f1": null,
+      "false_positive_rate": 0.0
+    },
+    "webshell_negative": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 30,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "accuracy": 1.0,
+      "f1": null,
+      "false_positive_rate": 0.0
+    },
+    "edge": {
+      "tp": 10,
+      "fp": 0,
+      "tn": 20,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0
+    }
+  },
+  "rule_hashes": {
+    "persistence": "89edf2faae3d44430ceb8ea665da11fee2160319efeee3d2c7de508af0ec5622",
+    "suspicious_dll": "8cb7f5194ffd6705ec2fe7f99cbb340721607d6099606d5da53977b19bc7aefe",
+    "webshell": "35e2d9398444a56360ee9a9614ceb9bd979c7286f2ad0b3ec1fb9c7fb8e42efa"
+  },
+  "scan_total_ms": 25.48949932679534,
+  "cases": [
+    {
+      "case": "run_positive",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true,
+      "bytes": 37,
+      "sha256": "c7905b05603b30ff2a7979cbaebe5fcd8790e3448847b7c30bb5aa53936150a4",
+      "scan_ms": 0.3874000394716859
+    },
+    {
+      "case": "startup_positive",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 92,
+      "sha256": "97ba9fbff9fe8362e8ac939fe7f0d6e8c729604d769dce695cb6ceae35db4ba1",
+      "scan_ms": 0.31859998125582933
+    },
+    {
+      "case": "dll_positive",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 140,
+      "sha256": "8d154a121f9cfece953c4b5ec0ba9df0200397eea423c29a5734d38ef9d41d33",
+      "scan_ms": 0.10639999527484179
+    },
+    {
+      "case": "dll_dynamic_positive",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true,
+      "bytes": 133,
+      "sha256": "0719098ff6858e0a065de9d353b75a2b212896ed4f4073afc332e57d88014eae",
+      "scan_ms": 0.08749996777623892
+    },
+    {
+      "case": "php_positive",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 26,
+      "sha256": "3bb20e2f7a4b7777eb266ab307ba25e46479e8268e72175428459402bce65161",
+      "scan_ms": 0.10020006448030472
+    },
+    {
+      "case": "aspx_positive",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true,
+      "bytes": 63,
+      "sha256": "0cd9bcedec544a24e5b9f699419b8910bd495631b3bccc7c766e19c88ec5cd6b",
+      "scan_ms": 0.09970006067305803
+    },
+    {
+      "case": "run_negative",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 44,
+      "sha256": "0b2cde8113d92b65ff44858e3a8a3178d1b958435651d2cad1937eaf0b2840e8",
+      "scan_ms": 0.10219996329396963
+    },
+    {
+      "case": "startup_negative",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 38,
+      "sha256": "e075a8568bad8cdd813555444ff0b63e3e4bf2879d00a382c7fc9b91cdaddf21",
+      "scan_ms": 0.0906999921426177
+    },
+    {
+      "case": "dll_negative",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 114,
+      "sha256": "963368165d7290d5246a4d2a396f8ae2c2745f2d50b7defdd47644efa1bd095b",
+      "scan_ms": 0.08169992361217737
+    },
+    {
+      "case": "exe_negative",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 140,
+      "sha256": "3a1ee65b6eba69d045c77544a32c14dfae0735f6e1297e3e369b1728875f9250",
+      "scan_ms": 0.11090002954006195
+    },
+    {
+      "case": "text_negative",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 52,
+      "sha256": "e8325aafcadb9336ea23fb7ef8d80889a201566cee61873962a28bd615c720f0",
+      "scan_ms": 0.1148000592365861
+    },
+    {
+      "case": "php_negative",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 35,
+      "sha256": "a7ab413afe4dd097c07ee6933d8dc2152a8f14fb80e83d9aeac1e5750d0f69dd",
+      "scan_ms": 0.08300004992634058
+    },
+    {
+      "case": "aspx_negative",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 34,
+      "sha256": "92f91af38ec02dedc88a075448bbb3fb90d81d61a7be01daf677bbded4d0438d",
+      "scan_ms": 0.08459994569420815
+    },
+    {
+      "case": "empty_negative",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scan_ms": 0.08080003317445517
+    },
+    {
+      "case": "truncated_negative",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 2,
+      "sha256": "9b8db510ef42b8ed54a3712636fda55a4f8cfcd5493e20b74ab00cd4f3979f2d",
+      "scan_ms": 0.08450006134808064
+    },
+    {
+      "case": "php_multi_negative",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 19,
+      "sha256": "fb15ad144af853b73d272138ff7c9f7d15381ec86a02968aca1825f08b522bcf",
+      "scan_ms": 0.08399994112551212
+    },
+    {
+      "case": "persistence_positive_016",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true,
+      "bytes": 37,
+      "sha256": "ee7a924ab9505efef8bd1429849b64c7626d8190db97600fe54e1a1078096929",
+      "scan_ms": 0.0852999510243535
+    },
+    {
+      "case": "dll_positive_017",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 140,
+      "sha256": "18659692bfe75934a20c03ac7da65f5b3440aa24e94c293bfd4e1eba9fd952cc",
+      "scan_ms": 0.11270004324615002
+    },
+    {
+      "case": "webshell_positive_018",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 26,
+      "sha256": "2892ffc501005058debf31b3841ee092c491423f9e4c1cd9ee9a6bba3cc89999",
+      "scan_ms": 0.08329993579536676
+    },
+    {
+      "case": "persistence_positive_019",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 46,
+      "sha256": "7058034e30d2a30093b378911b506791dc75c39103e70b86eacbbfa941fe4bc5",
+      "scan_ms": 0.08180004078894854
+    },
+    {
+      "case": "dll_positive_020",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true,
+      "bytes": 137,
+      "sha256": "63adbd5c5cc3b73fc9efb6f86a6539dfee3e2e5a464171d857602bd09907150e",
+      "scan_ms": 0.08240004535764456
+    },
+    {
+      "case": "webshell_positive_021",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true,
+      "bytes": 63,
+      "sha256": "0cd9bcedec544a24e5b9f699419b8910bd495631b3bccc7c766e19c88ec5cd6b",
+      "scan_ms": 0.08249992970377207
+    },
+    {
+      "case": "persistence_positive_022",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true,
+      "bytes": 76,
+      "sha256": "394d79750330abb5de957fa39b3501847890fafbf311a23a2b6c6dd31e6cc606",
+      "scan_ms": 0.08120003622025251
+    },
+    {
+      "case": "dll_positive_023",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 200,
+      "sha256": "b5fa10ace33a45ebfef34f1f3d35935bb21682766a314244feeef884472f8fbc",
+      "scan_ms": 0.0833999365568161
+    },
+    {
+      "case": "webshell_positive_024",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 27,
+      "sha256": "afc6fa7b974860c8447d151294ecb35ae976b80e0dad21ff5e3ceb4345806460",
+      "scan_ms": 0.08329993579536676
+    },
+    {
+      "case": "persistence_positive_025",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 94,
+      "sha256": "d02831b6f54a727bde358d593c50b5a8af3780916f6fc0d2fa85fd22c3001b14",
+      "scan_ms": 0.08200004231184721
+    },
+    {
+      "case": "dll_positive_026",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true,
+      "bytes": 178,
+      "sha256": "fdc6b12b9c4a82bb216b10051ca19dd29157d3924b977f5272dd7299b7d03afd",
+      "scan_ms": 0.08109991904348135
+    },
+    {
+      "case": "webshell_positive_027",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true,
+      "bytes": 146,
+      "sha256": "afeba40c7a9450193dfc966a4b138f64627b11a1e054fa52ce9ce5e962342ced",
+      "scan_ms": 0.08190004155039787
+    },
+    {
+      "case": "persistence_positive_028",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true,
+      "bytes": 36,
+      "sha256": "796fead6d3209a7de6196ec865f41b78d449e7814e95a0b8fa266a12f6fd08f9",
+      "scan_ms": 0.07990002632141113
+    },
+    {
+      "case": "dll_positive_029",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 144,
+      "sha256": "1fab7de09ef3ea8c473931bd0ef311c6ffd1198f3295997e4c941c9b8f1b7102",
+      "scan_ms": 0.0825000461190939
+    },
+    {
+      "case": "webshell_positive_030",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 30,
+      "sha256": "de483dcc70db258fb66aacde5e564aabbb37aca01d452d01c1c2deaaf40f7ae3",
+      "scan_ms": 0.08110003545880318
+    },
+    {
+      "case": "persistence_positive_031",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 45,
+      "sha256": "69c02834a174c2ad171155332e3ab0f8fb2ff3a0eb8f4edb5f5d73cba31cf8f3",
+      "scan_ms": 0.08080003317445517
+    },
+    {
+      "case": "dll_positive_032",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true,
+      "bytes": 137,
+      "sha256": "ed88d1616d0ef0d88d8b7ed4256f9b84b9d83d56ae008b65d5efef3419f7ef7a",
+      "scan_ms": 0.0809000339359045
+    },
+    {
+      "case": "webshell_positive_033",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true,
+      "bytes": 63,
+      "sha256": "0cd9bcedec544a24e5b9f699419b8910bd495631b3bccc7c766e19c88ec5cd6b",
+      "scan_ms": 0.0825999304652214
+    },
+    {
+      "case": "persistence_positive_034",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true,
+      "bytes": 74,
+      "sha256": "74efbb7a2d9cc9ae44d9bd89cb92c4cb302a10c0e17eafaeb4bdeb83fbd12084",
+      "scan_ms": 0.07990002632141113
+    },
+    {
+      "case": "dll_positive_035",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 192,
+      "sha256": "29005944d43b9a53673e8add06967b4d75d3c07d8923250aba210170957443e5",
+      "scan_ms": 0.08159992285072803
+    },
+    {
+      "case": "webshell_positive_036",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 29,
+      "sha256": "3211f4a820b1c8c6f405f1718c8b54ac75179f2c4432dbfb206f4aaafeecae48",
+      "scan_ms": 0.08050003089010715
+    },
+    {
+      "case": "persistence_positive_037",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 92,
+      "sha256": "97ba9fbff9fe8362e8ac939fe7f0d6e8c729604d769dce695cb6ceae35db4ba1",
+      "scan_ms": 0.08249992970377207
+    },
+    {
+      "case": "dll_positive_038",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true,
+      "bytes": 186,
+      "sha256": "8599cdca23c26d7e21647e14eda2fe18a21e6ec2879f3c3531c1cba93cee1b8d",
+      "scan_ms": 0.08110003545880318
+    },
+    {
+      "case": "webshell_positive_039",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true,
+      "bytes": 146,
+      "sha256": "afeba40c7a9450193dfc966a4b138f64627b11a1e054fa52ce9ce5e962342ced",
+      "scan_ms": 0.08289993274956942
+    },
+    {
+      "case": "persistence_positive_040",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true,
+      "bytes": 37,
+      "sha256": "c7905b05603b30ff2a7979cbaebe5fcd8790e3448847b7c30bb5aa53936150a4",
+      "scan_ms": 0.0817000400274992
+    },
+    {
+      "case": "dll_positive_041",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 144,
+      "sha256": "0c00b54687caa4d78476cec49df533936f7f862ad73490ccd209e624db312967",
+      "scan_ms": 0.08300004992634058
+    },
+    {
+      "case": "webshell_positive_042",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 30,
+      "sha256": "5f5e7622bac50e3021d17d0f0292ad3d679e54ebe49e80818cfc9fb904beecad",
+      "scan_ms": 0.08039991371333599
+    },
+    {
+      "case": "persistence_positive_043",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 46,
+      "sha256": "fde0f2b51a5c214c641fba33a150136293a7c1e4643a788a1a0aaa9f988eba70",
+      "scan_ms": 0.08260004688054323
+    },
+    {
+      "case": "dll_positive_044",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true,
+      "bytes": 133,
+      "sha256": "360347e8506ef1445fe78c5b6620fc9573b9a157f2d70eeabb322a64cd81cdd2",
+      "scan_ms": 0.08139992132782936
+    },
+    {
+      "case": "webshell_positive_045",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true,
+      "bytes": 63,
+      "sha256": "0cd9bcedec544a24e5b9f699419b8910bd495631b3bccc7c766e19c88ec5cd6b",
+      "scan_ms": 0.08110003545880318
+    },
+    {
+      "case": "persistence_positive_046",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true,
+      "bytes": 76,
+      "sha256": "394d79750330abb5de957fa39b3501847890fafbf311a23a2b6c6dd31e6cc606",
+      "scan_ms": 0.08099991828203201
+    },
+    {
+      "case": "dll_positive_047",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 200,
+      "sha256": "96c3af4c7993485d1d67ecef47411bb6f8bf7e1328e2652603bbd6bb8feb3dd9",
+      "scan_ms": 0.08110003545880318
+    },
+    {
+      "case": "webshell_positive_048",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 33,
+      "sha256": "54203afcff8c7bd7162cafdcc1aa5c7b4a87b7bd18310e297ac4c4aa3cd8cc01",
+      "scan_ms": 0.08159992285072803
+    },
+    {
+      "case": "persistence_positive_049",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 94,
+      "sha256": "db1055861eaba5e2d20a86cf359f292258ec129ce0309f5ce94c3544a5ca4256",
+      "scan_ms": 0.08000002708286047
+    },
+    {
+      "case": "dll_positive_050",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true,
+      "bytes": 186,
+      "sha256": "032a14efa809af7dbcd0a9404b59baebb6a82f11250319d6fd85336855dd34cd",
+      "scan_ms": 0.08169992361217737
+    },
+    {
+      "case": "webshell_positive_051",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true,
+      "bytes": 146,
+      "sha256": "afeba40c7a9450193dfc966a4b138f64627b11a1e054fa52ce9ce5e962342ced",
+      "scan_ms": 0.12850004713982344
+    },
+    {
+      "case": "persistence_positive_052",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true,
+      "bytes": 36,
+      "sha256": "8dd1d107a94f6e1233c0ca698f7088d7138b364c904b5cc2bfc69010256d0eed",
+      "scan_ms": 0.08080003317445517
+    },
+    {
+      "case": "dll_positive_053",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 140,
+      "sha256": "18659692bfe75934a20c03ac7da65f5b3440aa24e94c293bfd4e1eba9fd952cc",
+      "scan_ms": 0.08249992970377207
+    },
+    {
+      "case": "webshell_positive_054",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 28,
+      "sha256": "6dd05dee3b327f11d11a250b4562f7b1686c3129f0881c1be00a92818cb3467c",
+      "scan_ms": 0.08450006134808064
+    },
+    {
+      "case": "persistence_positive_055",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 45,
+      "sha256": "69c02834a174c2ad171155332e3ab0f8fb2ff3a0eb8f4edb5f5d73cba31cf8f3",
+      "scan_ms": 0.08049991447478533
+    },
+    {
+      "case": "dll_positive_056",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true,
+      "bytes": 137,
+      "sha256": "63adbd5c5cc3b73fc9efb6f86a6539dfee3e2e5a464171d857602bd09907150e",
+      "scan_ms": 0.08130003698170185
+    },
+    {
+      "case": "webshell_positive_057",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true,
+      "bytes": 63,
+      "sha256": "0cd9bcedec544a24e5b9f699419b8910bd495631b3bccc7c766e19c88ec5cd6b",
+      "scan_ms": 0.08049991447478533
+    },
+    {
+      "case": "persistence_positive_058",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true,
+      "bytes": 74,
+      "sha256": "1a58d7182f5415beb3e430867508d8bc0999e0fa4b3823559ee20e9c5bdbb15f",
+      "scan_ms": 0.08100003469735384
+    },
+    {
+      "case": "dll_positive_059",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 200,
+      "sha256": "b5fa10ace33a45ebfef34f1f3d35935bb21682766a314244feeef884472f8fbc",
+      "scan_ms": 0.080699915997684
+    },
+    {
+      "case": "webshell_positive_060",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 29,
+      "sha256": "d834ab06972221d60b88ebaef9ab11a3e15b80d1c0788023b8878b6ebb72f661",
+      "scan_ms": 0.0825000461190939
+    },
+    {
+      "case": "persistence_positive_061",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 92,
+      "sha256": "3e7371bc4f1afae2d98de8fc042b7efc7e8b221003a8c66dd5806ebb73539862",
+      "scan_ms": 0.08310005068778992
+    },
+    {
+      "case": "dll_positive_062",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true,
+      "bytes": 178,
+      "sha256": "fdc6b12b9c4a82bb216b10051ca19dd29157d3924b977f5272dd7299b7d03afd",
+      "scan_ms": 0.08169992361217737
+    },
+    {
+      "case": "webshell_positive_063",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true,
+      "bytes": 146,
+      "sha256": "afeba40c7a9450193dfc966a4b138f64627b11a1e054fa52ce9ce5e962342ced",
+      "scan_ms": 0.08040003012865782
+    },
+    {
+      "case": "persistence_positive_064",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_RunKey_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script"
+      ],
+      "passed": true,
+      "bytes": 37,
+      "sha256": "c7905b05603b30ff2a7979cbaebe5fcd8790e3448847b7c30bb5aa53936150a4",
+      "scan_ms": 0.08049991447478533
+    },
+    {
+      "case": "dll_positive_065",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 144,
+      "sha256": "1fab7de09ef3ea8c473931bd0ef311c6ffd1198f3295997e4c941c9b8f1b7102",
+      "scan_ms": 0.08070003241300583
+    },
+    {
+      "case": "webshell_positive_066",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 32,
+      "sha256": "23152bbbe56645721933f3dc693de135d0852b9b69273ee3631928eb43d22864",
+      "scan_ms": 0.0814999220892787
+    },
+    {
+      "case": "persistence_positive_067",
+      "group": "persistence_positive",
+      "expected": [
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 46,
+      "sha256": "7058034e30d2a30093b378911b506791dc75c39103e70b86eacbbfa941fe4bc5",
+      "scan_ms": 0.08060003165155649
+    },
+    {
+      "case": "dll_positive_068",
+      "group": "dll_positive",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators"
+      ],
+      "passed": true,
+      "bytes": 137,
+      "sha256": "ed88d1616d0ef0d88d8b7ed4256f9b84b9d83d56ae008b65d5efef3419f7ef7a",
+      "scan_ms": 0.08189992513507605
+    },
+    {
+      "case": "webshell_positive_069",
+      "group": "webshell_positive",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators"
+      ],
+      "passed": true,
+      "bytes": 63,
+      "sha256": "0cd9bcedec544a24e5b9f699419b8910bd495631b3bccc7c766e19c88ec5cd6b",
+      "scan_ms": 0.08180004078894854
+    },
+    {
+      "case": "persistence_negative_070",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 38,
+      "sha256": "af5f6a98a112d97b4d2ba4582a6dbe6f6133dd53abf7746becb59ada14484055",
+      "scan_ms": 0.07859990000724792
+    },
+    {
+      "case": "dll_negative_071",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 121,
+      "sha256": "a70d160be45af2064bb527a40afd2a81b0857cfcc6e3152ac111c4314c3172d1",
+      "scan_ms": 0.07750000804662704
+    },
+    {
+      "case": "persistence_negative_072",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 47,
+      "sha256": "5b6fdf418abb216c98feb3e09953cfcb7f346aab148467a822bbb55c34f3ae8d",
+      "scan_ms": 0.07930002175271511
+    },
+    {
+      "case": "dll_negative_073",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 114,
+      "sha256": "963368165d7290d5246a4d2a396f8ae2c2745f2d50b7defdd47644efa1bd095b",
+      "scan_ms": 0.07739989086985588
+    },
+    {
+      "case": "persistence_negative_074",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 43,
+      "sha256": "cd6f2473064835be0e267f30b4340ad928b8960341caae117d75c96080ea2e58",
+      "scan_ms": 0.07780001033097506
+    },
+    {
+      "case": "dll_negative_075",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 125,
+      "sha256": "a382372496b1d99d9a13100a5ad4e9fbef62ae329237fe597f4ecd72a233a6af",
+      "scan_ms": 0.07770000956952572
+    },
+    {
+      "case": "persistence_negative_076",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 52,
+      "sha256": "f031c682960e35845a7e32bac91855b6615d11bf5025f73310910db76f439575",
+      "scan_ms": 0.07790001109242439
+    },
+    {
+      "case": "dll_negative_077",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 140,
+      "sha256": "3a1ee65b6eba69d045c77544a32c14dfae0735f6e1297e3e369b1728875f9250",
+      "scan_ms": 0.07770000956952572
+    },
+    {
+      "case": "persistence_negative_078",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 29,
+      "sha256": "2a4068ac25f82c28540f9360f5c660a4ca98ca43c7959a7b1aff40ac11e88bc8",
+      "scan_ms": 0.07770000956952572
+    },
+    {
+      "case": "dll_negative_079",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 33,
+      "sha256": "7714a3ec2fe796eeda70e6f687447c3d011de969ecfe962d6b5417b05b245eac",
+      "scan_ms": 0.07700000423938036
+    },
+    {
+      "case": "persistence_negative_080",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 29,
+      "sha256": "2a4068ac25f82c28540f9360f5c660a4ca98ca43c7959a7b1aff40ac11e88bc8",
+      "scan_ms": 0.0782000133767724
+    },
+    {
+      "case": "dll_negative_081",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 26,
+      "sha256": "0d72c4cf7d530e0873d58e7f13cef4c547ba7436349c1f24dfc7a2671766fad3",
+      "scan_ms": 0.07680000271648169
+    },
+    {
+      "case": "persistence_negative_082",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 29,
+      "sha256": "e6ddf34dd9855e2e7c36b2179ca62bf644fbfb7a8b76fbcea2d5feeb423bdc2d",
+      "scan_ms": 0.07850001566112041
+    },
+    {
+      "case": "dll_negative_083",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 37,
+      "sha256": "70d2067b4f8499bea2d39c6985fecee763d33ab0a128152f3608cd3bf3c6c0ed",
+      "scan_ms": 0.07660000119358301
+    },
+    {
+      "case": "persistence_negative_084",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 38,
+      "sha256": "e075a8568bad8cdd813555444ff0b63e3e4bf2879d00a382c7fc9b91cdaddf21",
+      "scan_ms": 0.07810001261532307
+    },
+    {
+      "case": "dll_negative_085",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 52,
+      "sha256": "e8325aafcadb9336ea23fb7ef8d80889a201566cee61873962a28bd615c720f0",
+      "scan_ms": 0.07720000576227903
+    },
+    {
+      "case": "persistence_negative_086",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 76,
+      "sha256": "4b8c1f8f9d80d22c8ab3759cc7547d040db9c92e03392a208be2cfd7a29fc8b8",
+      "scan_ms": 0.07860001642256975
+    },
+    {
+      "case": "dll_negative_087",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 121,
+      "sha256": "a70d160be45af2064bb527a40afd2a81b0857cfcc6e3152ac111c4314c3172d1",
+      "scan_ms": 0.07790001109242439
+    },
+    {
+      "case": "persistence_negative_088",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 94,
+      "sha256": "6c90692193b7b79e5b2051a02890cf99a3280baf3d2cccc68f6bd96f26cd1de0",
+      "scan_ms": 0.07800001185387373
+    },
+    {
+      "case": "dll_negative_089",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 114,
+      "sha256": "963368165d7290d5246a4d2a396f8ae2c2745f2d50b7defdd47644efa1bd095b",
+      "scan_ms": 0.07750000804662704
+    },
+    {
+      "case": "persistence_negative_090",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 86,
+      "sha256": "21ca7f3483ba4f682d78176af3a1fefb1a2ac22b14d407c8def6f70c1339325c",
+      "scan_ms": 0.07850001566112041
+    },
+    {
+      "case": "dll_negative_091",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 125,
+      "sha256": "a382372496b1d99d9a13100a5ad4e9fbef62ae329237fe597f4ecd72a233a6af",
+      "scan_ms": 0.0801000278443098
+    },
+    {
+      "case": "persistence_negative_092",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 104,
+      "sha256": "16df2672fe57c62b956b2692b50d4aefb1fa4a182956c6bbcd5daa23a40949e4",
+      "scan_ms": 0.08040003012865782
+    },
+    {
+      "case": "dll_negative_093",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 140,
+      "sha256": "3a1ee65b6eba69d045c77544a32c14dfae0735f6e1297e3e369b1728875f9250",
+      "scan_ms": 0.07880001794546843
+    },
+    {
+      "case": "persistence_negative_094",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 58,
+      "sha256": "9dff2ea989b5cff49bc0ca422d99b75854f6bf7158330e4fa7fcbcae7edf5397",
+      "scan_ms": 0.07800001185387373
+    },
+    {
+      "case": "dll_negative_095",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 33,
+      "sha256": "7714a3ec2fe796eeda70e6f687447c3d011de969ecfe962d6b5417b05b245eac",
+      "scan_ms": 0.07760000880807638
+    },
+    {
+      "case": "persistence_negative_096",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 58,
+      "sha256": "9dff2ea989b5cff49bc0ca422d99b75854f6bf7158330e4fa7fcbcae7edf5397",
+      "scan_ms": 0.07759989239275455
+    },
+    {
+      "case": "dll_negative_097",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 26,
+      "sha256": "0d72c4cf7d530e0873d58e7f13cef4c547ba7436349c1f24dfc7a2671766fad3",
+      "scan_ms": 0.07790001109242439
+    },
+    {
+      "case": "persistence_negative_098",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 58,
+      "sha256": "8d864fdd8ae4b141d35d32a18a187c97e8a849669ead73fe984b0d023d5371f9",
+      "scan_ms": 0.07830001413822174
+    },
+    {
+      "case": "dll_negative_099",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 37,
+      "sha256": "70d2067b4f8499bea2d39c6985fecee763d33ab0a128152f3608cd3bf3c6c0ed",
+      "scan_ms": 0.07869990076869726
+    },
+    {
+      "case": "persistence_negative_100",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 76,
+      "sha256": "869800f10d309dc6a9022fb22b554b41d09e4578975cfe18a19e3091016e899b",
+      "scan_ms": 0.0782000133767724
+    },
+    {
+      "case": "dll_negative_101",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 52,
+      "sha256": "e8325aafcadb9336ea23fb7ef8d80889a201566cee61873962a28bd615c720f0",
+      "scan_ms": 0.07830001413822174
+    },
+    {
+      "case": "persistence_negative_102",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 38,
+      "sha256": "af5f6a98a112d97b4d2ba4582a6dbe6f6133dd53abf7746becb59ada14484055",
+      "scan_ms": 0.07859990000724792
+    },
+    {
+      "case": "dll_negative_103",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 121,
+      "sha256": "a70d160be45af2064bb527a40afd2a81b0857cfcc6e3152ac111c4314c3172d1",
+      "scan_ms": 0.08050003089010715
+    },
+    {
+      "case": "persistence_negative_104",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 47,
+      "sha256": "5b6fdf418abb216c98feb3e09953cfcb7f346aab148467a822bbb55c34f3ae8d",
+      "scan_ms": 0.07770000956952572
+    },
+    {
+      "case": "dll_negative_105",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 114,
+      "sha256": "963368165d7290d5246a4d2a396f8ae2c2745f2d50b7defdd47644efa1bd095b",
+      "scan_ms": 0.07869990076869726
+    },
+    {
+      "case": "persistence_negative_106",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 43,
+      "sha256": "cd6f2473064835be0e267f30b4340ad928b8960341caae117d75c96080ea2e58",
+      "scan_ms": 0.07990002632141113
+    },
+    {
+      "case": "dll_negative_107",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 125,
+      "sha256": "a382372496b1d99d9a13100a5ad4e9fbef62ae329237fe597f4ecd72a233a6af",
+      "scan_ms": 0.07890001870691776
+    },
+    {
+      "case": "persistence_negative_108",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 52,
+      "sha256": "f031c682960e35845a7e32bac91855b6615d11bf5025f73310910db76f439575",
+      "scan_ms": 0.07940002251416445
+    },
+    {
+      "case": "dll_negative_109",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 140,
+      "sha256": "3a1ee65b6eba69d045c77544a32c14dfae0735f6e1297e3e369b1728875f9250",
+      "scan_ms": 0.07870001718401909
+    },
+    {
+      "case": "persistence_negative_110",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 29,
+      "sha256": "2a4068ac25f82c28540f9360f5c660a4ca98ca43c7959a7b1aff40ac11e88bc8",
+      "scan_ms": 0.08869997691363096
+    },
+    {
+      "case": "dll_negative_111",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 33,
+      "sha256": "7714a3ec2fe796eeda70e6f687447c3d011de969ecfe962d6b5417b05b245eac",
+      "scan_ms": 0.0795999076217413
+    },
+    {
+      "case": "persistence_negative_112",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 29,
+      "sha256": "2a4068ac25f82c28540f9360f5c660a4ca98ca43c7959a7b1aff40ac11e88bc8",
+      "scan_ms": 0.07740000728517771
+    },
+    {
+      "case": "dll_negative_113",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 26,
+      "sha256": "0d72c4cf7d530e0873d58e7f13cef4c547ba7436349c1f24dfc7a2671766fad3",
+      "scan_ms": 0.07760000880807638
+    },
+    {
+      "case": "persistence_negative_114",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 29,
+      "sha256": "e6ddf34dd9855e2e7c36b2179ca62bf644fbfb7a8b76fbcea2d5feeb423bdc2d",
+      "scan_ms": 0.07700000423938036
+    },
+    {
+      "case": "dll_negative_115",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 37,
+      "sha256": "70d2067b4f8499bea2d39c6985fecee763d33ab0a128152f3608cd3bf3c6c0ed",
+      "scan_ms": 0.07880001794546843
+    },
+    {
+      "case": "persistence_negative_116",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 38,
+      "sha256": "e075a8568bad8cdd813555444ff0b63e3e4bf2879d00a382c7fc9b91cdaddf21",
+      "scan_ms": 0.07770000956952572
+    },
+    {
+      "case": "dll_negative_117",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 52,
+      "sha256": "e8325aafcadb9336ea23fb7ef8d80889a201566cee61873962a28bd615c720f0",
+      "scan_ms": 0.0782000133767724
+    },
+    {
+      "case": "persistence_negative_118",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 76,
+      "sha256": "4b8c1f8f9d80d22c8ab3759cc7547d040db9c92e03392a208be2cfd7a29fc8b8",
+      "scan_ms": 0.07829989772289991
+    },
+    {
+      "case": "dll_negative_119",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 121,
+      "sha256": "a70d160be45af2064bb527a40afd2a81b0857cfcc6e3152ac111c4314c3172d1",
+      "scan_ms": 0.07880001794546843
+    },
+    {
+      "case": "persistence_negative_120",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 94,
+      "sha256": "6c90692193b7b79e5b2051a02890cf99a3280baf3d2cccc68f6bd96f26cd1de0",
+      "scan_ms": 0.07850001566112041
+    },
+    {
+      "case": "dll_negative_121",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 114,
+      "sha256": "963368165d7290d5246a4d2a396f8ae2c2745f2d50b7defdd47644efa1bd095b",
+      "scan_ms": 0.07839989848434925
+    },
+    {
+      "case": "persistence_negative_122",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 86,
+      "sha256": "21ca7f3483ba4f682d78176af3a1fefb1a2ac22b14d407c8def6f70c1339325c",
+      "scan_ms": 0.07830001413822174
+    },
+    {
+      "case": "dll_negative_123",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 125,
+      "sha256": "a382372496b1d99d9a13100a5ad4e9fbef62ae329237fe597f4ecd72a233a6af",
+      "scan_ms": 0.07890001870691776
+    },
+    {
+      "case": "persistence_negative_124",
+      "group": "persistence_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 104,
+      "sha256": "16df2672fe57c62b956b2692b50d4aefb1fa4a182956c6bbcd5daa23a40949e4",
+      "scan_ms": 0.07809989620000124
+    },
+    {
+      "case": "dll_negative_125",
+      "group": "dll_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 140,
+      "sha256": "3a1ee65b6eba69d045c77544a32c14dfae0735f6e1297e3e369b1728875f9250",
+      "scan_ms": 0.07970002479851246
+    },
+    {
+      "case": "webshell_negative_126",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 35,
+      "sha256": "a7ab413afe4dd097c07ee6933d8dc2152a8f14fb80e83d9aeac1e5750d0f69dd",
+      "scan_ms": 0.0790000194683671
+    },
+    {
+      "case": "webshell_negative_127",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 19,
+      "sha256": "fb15ad144af853b73d272138ff7c9f7d15381ec86a02968aca1825f08b522bcf",
+      "scan_ms": 0.08019991219043732
+    },
+    {
+      "case": "webshell_negative_128",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 20,
+      "sha256": "2f2d178e104d03d3056f2a8839076606e983ded66387fe4bdfbd6fd59d2134fc",
+      "scan_ms": 0.07880001794546843
+    },
+    {
+      "case": "webshell_negative_129",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 40,
+      "sha256": "e51b22fb1431ca02c61565056520dabfeb5cf19cf63a9dc14ed7c5849c9820ad",
+      "scan_ms": 0.07829989772289991
+    },
+    {
+      "case": "webshell_negative_130",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 54,
+      "sha256": "b427250fb166a5a2e96b58f1a6a6bd58601fa54936f1a62f69e8a24942577045",
+      "scan_ms": 0.07760000880807638
+    },
+    {
+      "case": "webshell_negative_131",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 46,
+      "sha256": "c994d20bd1a48a14a2be8e587df2c99eacfc611044ff47063e56e5e099c2332a",
+      "scan_ms": 0.07960002403706312
+    },
+    {
+      "case": "webshell_negative_132",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 36,
+      "sha256": "202b852ebfbdfedbd08f9cdba81ba816f23927c0c6711cbfc4c30c55608f6060",
+      "scan_ms": 0.07839989848434925
+    },
+    {
+      "case": "webshell_negative_133",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 20,
+      "sha256": "f63f4a6b79f2c15d2062244af59ccef71c92a54a0dd6b5989eebf9a9c5242971",
+      "scan_ms": 0.07890001870691776
+    },
+    {
+      "case": "webshell_negative_134",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 21,
+      "sha256": "5bf08a95f05de0b344f0942dac87e4c539f1d5fb97fe0cec65f19fbc9fd67d73",
+      "scan_ms": 0.07830001413822174
+    },
+    {
+      "case": "webshell_negative_135",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 41,
+      "sha256": "948aed2315d1a8b70836afae22709b8f5f0e54fbe680e0d2245e059a6700abdc",
+      "scan_ms": 0.07859990000724792
+    },
+    {
+      "case": "webshell_negative_136",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 55,
+      "sha256": "e139260439e5b3a5af46ea635c0a27a3ac0bb5ebc7c0641f0a0837f8d70f7175",
+      "scan_ms": 0.07840001489967108
+    },
+    {
+      "case": "webshell_negative_137",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 47,
+      "sha256": "81a0516cc1f82a839a4e94c44ca7b95314cf12fd0ace7c2a8afab75dd7f3d543",
+      "scan_ms": 0.07890001870691776
+    },
+    {
+      "case": "webshell_negative_138",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 37,
+      "sha256": "47a36759f152781c96d9553d1a36f5d1bf9f0f49bf78d312ce036556b1e6d479",
+      "scan_ms": 0.07839989848434925
+    },
+    {
+      "case": "webshell_negative_139",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 21,
+      "sha256": "f5c2ece734a4867a346d39842d225d992e0560a59be233df714ff8ea3138cdbe",
+      "scan_ms": 0.07910002022981644
+    },
+    {
+      "case": "webshell_negative_140",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 22,
+      "sha256": "b0eb4a949869e1962df21359895e634669caa16f0754050d7c2c5cc77a698af6",
+      "scan_ms": 0.0782000133767724
+    },
+    {
+      "case": "webshell_negative_141",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 42,
+      "sha256": "7141d17f7e3309aab42d84fc2859cb93d654489fcbcb555fef1f527b8a081562",
+      "scan_ms": 0.0798999099060893
+    },
+    {
+      "case": "webshell_negative_142",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 56,
+      "sha256": "173ef80e4a24b6f8f09cf4f6aa6fc6a56dc10e3b632fee6b4b1e2d235ac831de",
+      "scan_ms": 0.07770000956952572
+    },
+    {
+      "case": "webshell_negative_143",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 48,
+      "sha256": "386f5ad52357f5edd1235360d7db26e2c1432a1fa2dddfb0d0f6046732aa887a",
+      "scan_ms": 0.0782000133767724
+    },
+    {
+      "case": "webshell_negative_144",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 38,
+      "sha256": "99e531b95953258ac412a116c1edc26a9da416fcd17c57b055b163e78d7af98a",
+      "scan_ms": 0.07770000956952572
+    },
+    {
+      "case": "webshell_negative_145",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 22,
+      "sha256": "fb6960ebac179b2f635708a0533473ad1c4cc24c741db58c0861fccafa181c57",
+      "scan_ms": 0.07850001566112041
+    },
+    {
+      "case": "webshell_negative_146",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 23,
+      "sha256": "e3548cd94b22dcd8239dc8e32ba794d9c1892943cf2b449c2fd81091b65bae74",
+      "scan_ms": 0.07850001566112041
+    },
+    {
+      "case": "webshell_negative_147",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 43,
+      "sha256": "29e30eb45a6e676153934632e9d3aed86f99b593df2892ca63a38d7ada78f5da",
+      "scan_ms": 0.07810001261532307
+    },
+    {
+      "case": "webshell_negative_148",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 57,
+      "sha256": "1c1befc813b124dd9b2fc9b654b28d933c693631ee3b7345e84c46ee450507b9",
+      "scan_ms": 0.07790001109242439
+    },
+    {
+      "case": "webshell_negative_149",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 49,
+      "sha256": "3c0c4178912df699c0e3394abaf779be3ec69984caffe2b5eda1f437ed4e24c0",
+      "scan_ms": 0.07840001489967108
+    },
+    {
+      "case": "webshell_negative_150",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 39,
+      "sha256": "5aae8351090df97b4e70b4e7c3311c5c84dd7cfe863954041039d8256052d062",
+      "scan_ms": 0.08029991295188665
+    },
+    {
+      "case": "webshell_negative_151",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 23,
+      "sha256": "8c5c5cbbe34149c8c80e7c49b16d2de67558157b2bb6a6df2b2508224182c43c",
+      "scan_ms": 0.07910002022981644
+    },
+    {
+      "case": "webshell_negative_152",
+      "group": "webshell_negative",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 24,
+      "sha256": "985d37af7a133690298998c0f172e71820337853224bc4bc4d5e569d41929215",
+      "scan_ms": 0.13209995813667774
+    },
+    {
+      "case": "edge_153",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 3,
+      "sha256": "0def7c7eb38d4010bcb671e24a566daec14890690bf06af36620487ed74d284c",
+      "scan_ms": 0.07800001185387373
+    },
+    {
+      "case": "edge_154",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "scan_ms": 0.0782000133767724
+    },
+    {
+      "case": "edge_155",
+      "group": "edge",
+      "expected": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 2097151,
+      "sha256": "bc9f30894ca8e79f77362e1e495133f9051fe1544ba6fa9b44a26b97482a6a2c",
+      "scan_ms": 3.463400062173605
+    },
+    {
+      "case": "edge_156",
+      "group": "edge",
+      "expected": [
+        "Persistence_RunKey_Script",
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script",
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 65,
+      "sha256": "2b3bc3df3db6ba6029a669d20678796adaebccbe66d0e03d6e93aff5e95e459d",
+      "scan_ms": 0.09410001803189516
+    },
+    {
+      "case": "edge_157",
+      "group": "edge",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators",
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators",
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 167,
+      "sha256": "1e21c0de9cf5b10b4e000d40c2418a02737fe6682c5ff012839d9ecfffeaadbe",
+      "scan_ms": 0.08650007657706738
+    },
+    {
+      "case": "edge_158",
+      "group": "edge",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators",
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators",
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 89,
+      "sha256": "2ec23c4d7df8893cd19a57b48f18cbd0019967a68007bd860f0a10d3a626e8f2",
+      "scan_ms": 0.0871000811457634
+    },
+    {
+      "case": "edge_159",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 28,
+      "sha256": "70cd00ef625aacba3d97f3c142a4b2af93b9df6b94cb3ed3a89719ad1aac1c4a",
+      "scan_ms": 0.08060003165155649
+    },
+    {
+      "case": "edge_160",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 70,
+      "sha256": "c248b3deab23e4d3cb93968ef6e2ebad68e6b67bfc31f304acb5714adcaa5a0e",
+      "scan_ms": 0.07860001642256975
+    },
+    {
+      "case": "edge_161",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 15,
+      "sha256": "c775ec053fa540aeb0743ae601db43f2c10a48bc1b832272e709c7de34992aee",
+      "scan_ms": 0.07750000804662704
+    },
+    {
+      "case": "edge_162",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 4,
+      "sha256": "7506929a469ed8eae8f1b1543e8ce78441f24907141a5ca92d668665966bcb3b",
+      "scan_ms": 0.07770000956952572
+    },
+    {
+      "case": "edge_163",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 65,
+      "sha256": "98ce42deef51d40269d542f5314bef2c7468d401ad5d85168bfab4c0108f75f7",
+      "scan_ms": 0.07670000195503235
+    },
+    {
+      "case": "edge_164",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 2097152,
+      "sha256": "73649dd30c5604cce0f877a74d6932db2f784fc06f859bfd6a72615d896b90bb",
+      "scan_ms": 3.4551999997347593
+    },
+    {
+      "case": "edge_165",
+      "group": "edge",
+      "expected": [
+        "Persistence_RunKey_Script",
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script",
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 65,
+      "sha256": "2b3bc3df3db6ba6029a669d20678796adaebccbe66d0e03d6e93aff5e95e459d",
+      "scan_ms": 0.08889997843652964
+    },
+    {
+      "case": "edge_166",
+      "group": "edge",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators",
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators",
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 167,
+      "sha256": "1e21c0de9cf5b10b4e000d40c2418a02737fe6682c5ff012839d9ecfffeaadbe",
+      "scan_ms": 0.08769996929913759
+    },
+    {
+      "case": "edge_167",
+      "group": "edge",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators",
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators",
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 89,
+      "sha256": "2ec23c4d7df8893cd19a57b48f18cbd0019967a68007bd860f0a10d3a626e8f2",
+      "scan_ms": 0.08679996244609356
+    },
+    {
+      "case": "edge_168",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 28,
+      "sha256": "70cd00ef625aacba3d97f3c142a4b2af93b9df6b94cb3ed3a89719ad1aac1c4a",
+      "scan_ms": 0.08290004916489124
+    },
+    {
+      "case": "edge_169",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 71,
+      "sha256": "bae9e3ec3017d407a61c333d3b4f0ba4613ea63266b1c7d8502e0841a0da5b07",
+      "scan_ms": 0.08049991447478533
+    },
+    {
+      "case": "edge_170",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 15,
+      "sha256": "86e589fb75ec97733bcef040c3c0441b63fd63d92bf12149d7dd79f075a4b25a",
+      "scan_ms": 0.08320005144923925
+    },
+    {
+      "case": "edge_171",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 5,
+      "sha256": "8f100a4f8d97dcf85999c87e8e4ad059b986bcfb6f9abcf91e167b7740e8eb71",
+      "scan_ms": 0.07920002099126577
+    },
+    {
+      "case": "edge_172",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 66,
+      "sha256": "efbb03b7a7f6fd3c29391d4d0281e1830a85caadd831c3f04716faca4107a42e",
+      "scan_ms": 0.07990002632141113
+    },
+    {
+      "case": "edge_173",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 2097153,
+      "sha256": "b4a83e1142a0abdefd29a091ed29a850d83e4e8fb105216aa2da0953e232d4de",
+      "scan_ms": 3.4998999908566475
+    },
+    {
+      "case": "edge_174",
+      "group": "edge",
+      "expected": [
+        "Persistence_RunKey_Script",
+        "Persistence_Startup_Script"
+      ],
+      "actual": [
+        "Persistence_RunKey_Script",
+        "Persistence_Startup_Script"
+      ],
+      "passed": true,
+      "bytes": 65,
+      "sha256": "2b3bc3df3db6ba6029a669d20678796adaebccbe66d0e03d6e93aff5e95e459d",
+      "scan_ms": 0.09159999899566174
+    },
+    {
+      "case": "edge_175",
+      "group": "edge",
+      "expected": [
+        "DLL_Dynamic_Resolution_Indicators",
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "actual": [
+        "DLL_Dynamic_Resolution_Indicators",
+        "DLL_Process_Manipulation_Indicators"
+      ],
+      "passed": true,
+      "bytes": 167,
+      "sha256": "1e21c0de9cf5b10b4e000d40c2418a02737fe6682c5ff012839d9ecfffeaadbe",
+      "scan_ms": 0.08960010018199682
+    },
+    {
+      "case": "edge_176",
+      "group": "edge",
+      "expected": [
+        "Webshell_ASPX_Process_Indicators",
+        "Webshell_PHP_Request_Execution"
+      ],
+      "actual": [
+        "Webshell_ASPX_Process_Indicators",
+        "Webshell_PHP_Request_Execution"
+      ],
+      "passed": true,
+      "bytes": 89,
+      "sha256": "2ec23c4d7df8893cd19a57b48f18cbd0019967a68007bd860f0a10d3a626e8f2",
+      "scan_ms": 0.08600007276982069
+    },
+    {
+      "case": "edge_177",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 28,
+      "sha256": "70cd00ef625aacba3d97f3c142a4b2af93b9df6b94cb3ed3a89719ad1aac1c4a",
+      "scan_ms": 0.08350005373358727
+    },
+    {
+      "case": "edge_178",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 72,
+      "sha256": "97cd6d9ed766c09df8857e19ace8971c4934f19788ba96938239cf24bf4ce92d",
+      "scan_ms": 0.07920002099126577
+    },
+    {
+      "case": "edge_179",
+      "group": "edge",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "bytes": 15,
+      "sha256": "dda073b2625deb320e4335a6d92e2781bcf29d1705f9c50fde3551d0e47875bc",
+      "scan_ms": 0.08030002936720848
+    }
+  ]
+}
