@@ -55,11 +55,11 @@ def create_sqlite_snapshot(source_db: Path, destination_db: Path):
 
     return destination_db
 
-
 def collect_edge_artifacts(
     source_db: str,
     case_dir: str,
-    browser_profile: str | None = None
+    browser_profile: str | None = None,
+    output_dir: str | None = None
 ):
     """
     Collect Microsoft Edge browsing history and download records.
@@ -69,13 +69,13 @@ def collect_edge_artifacts(
     source_db = Path(source_db)
     case_dir = Path(case_dir)
 
-    output_dir = (
+    # output_dir lets the caller choose a separate folder for each profile.
+    output_dir = Path(output_dir) if output_dir else (
         case_dir
         / "historical_artifacts"
         / "browser"
         / "edge"
     )
-
     evidence_dir = output_dir / "evidence"
 
     snapshot_db = evidence_dir / "History"
@@ -316,9 +316,9 @@ def collect_all_edge_profiles(vss_user_data_dir: str, case_dir: str):
         result = collect_edge_artifacts(
             str(source_db),
             str(profile_case_dir),
-            browser_profile=profile_name
+            browser_profile=profile_name,
+            output_dir=str(profile_case_dir)
         )
-
         results.append({
             "browser_profile": profile_name,
             "history_records": result["history_records"],

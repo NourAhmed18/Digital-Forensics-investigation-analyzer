@@ -27,6 +27,7 @@ def create_sqlite_snapshot(
             f"Snapshot already exists: {destination_db}"
         )
 
+    destination_db.parent.mkdir(parents=True, exist_ok=True)
     source_connection = None
     destination_connection = None
 
@@ -62,11 +63,11 @@ def create_sqlite_snapshot(
         if source_connection is not None:
             source_connection.close()
 
-
 def collect_chrome_artifacts(
     source_db: str,
     case_dir: str,
-    browser_profile: str | None = None
+    browser_profile: str | None = None,
+    output_dir: str | None = None
 ) -> dict:
     """
     Collect Chrome browsing history and download records.
@@ -82,7 +83,8 @@ def collect_chrome_artifacts(
             f"Chrome History database not found: {source_db}"
         )
 
-    output_dir = (
+    # output_dir lets the collector choose a per-profile folder.
+    output_dir = Path(output_dir) if output_dir else (
         Path(case_dir)
         / "historical_artifacts"
         / "browser"
@@ -167,13 +169,12 @@ def collect_chrome_artifacts(
             FROM urls
             ORDER BY last_visit_time DESC
         """).fetchall()
-
         history = [
             {
                 **dict(row),
                 "browser_profile": browser_profile
             }
-    for row in history_rows
+            for row in history_rows
         ]
 
         # Extract download records
@@ -344,20 +345,16 @@ def collect_all_chrome_profiles(
         result = collect_chrome_artifacts(
             str(source_db),
             str(profile_case_dir),
-            browser_profile=profile_name
+            browser_profile=profile_name,
+            output_dir=str(profile_case_dir)
         )
-
         results.append({
             "browser_profile": profile_name,
             "history_records": result["history_records"],
             "download_records": result["download_records"],
             "integrity_verified": result["integrity_verified"],
             "metadata_path": str(
-                profile_case_dir
-                / "historical_artifacts"
-                / "browser"
-                / "chrome"
-                / "collection_metadata.json"
+                profile_case_dir / "collection_metadata.json"
             )
         })
 

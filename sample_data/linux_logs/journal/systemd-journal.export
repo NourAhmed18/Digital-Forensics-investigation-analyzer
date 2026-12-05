@@ -1,0 +1,15 @@
+﻿__REALTIME_TIMESTAMP=1796292922123000
+_HOSTNAME=ubuntu-server
+_COMM=sshd
+_PID=1204
+_UID=1000
+_SYSTEMD_UNIT=ssh.service
+MESSAGE=Accepted password for user1 from 192.168.1.10
+
+__REALTIME_TIMESTAMP=1796292965456000
+_HOSTNAME=ubuntu-server
+_COMM=sudo
+_PID=1250
+_UID=1000
+_SYSTEMD_UNIT=sudo.service
+MESSAGE=user1 executed apt update

@@ -78,3 +78,65 @@ def test_invalid_artifact_type_is_rejected(tmp_path):
         pass
     else:
         assert False, "Parser should reject invalid artifact type"
+
+
+def test_process_timestamp_is_normalized_to_utc(tmp_path):
+    sample = {
+        "artifact_type": "processes",
+        "processes": [
+            {
+                "pid": 10,
+                "create_time_utc": "2026-12-02T10:30:00+02:00"
+            }
+        ]
+    }
+
+    file_path = tmp_path / "processes.json"
+    file_path.write_text(json.dumps(sample), encoding="utf-8")
+
+    result = parse_processes(file_path)
+
+    assert result["processes"][0]["start_time"] == (
+        "2026-12-02T08:30:00.000000+00:00"
+    )
+
+
+def test_invalid_process_timestamp_is_rejected(tmp_path):
+    sample = {
+        "artifact_type": "processes",
+        "processes": [
+            {
+                "pid": 10,
+                "create_time_utc": "not-a-valid-date"
+            }
+        ]
+    }
+
+    file_path = tmp_path / "processes.json"
+    file_path.write_text(json.dumps(sample), encoding="utf-8")
+
+    try:
+        parse_processes(file_path)
+    except ValueError:
+        pass
+    else:
+        assert False, "Parser should reject invalid timestamps"
+
+
+def test_missing_process_timestamp_remains_none(tmp_path):
+    sample = {
+        "artifact_type": "processes",
+        "processes": [
+            {
+                "pid": 10,
+                "create_time_utc": None
+            }
+        ]
+    }
+
+    file_path = tmp_path / "processes.json"
+    file_path.write_text(json.dumps(sample), encoding="utf-8")
+
+    result = parse_processes(file_path)
+
+    assert result["processes"][0]["start_time"] is None
